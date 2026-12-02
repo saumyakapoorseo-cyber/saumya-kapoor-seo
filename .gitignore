@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.local
+dist
+coverage
+.DS_Store
+
+# Uploaded media (persist separately; do not commit user images)
+backend/uploads/
+
+.vercel

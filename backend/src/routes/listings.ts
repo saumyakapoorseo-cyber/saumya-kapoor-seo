@@ -1,0 +1,99 @@
+import { Router } from "express";
+import mongoose from "mongoose";
+import { ProfessionalListing } from "../models/ProfessionalListing";
+import { requireRole } from "../middleware/requireRole";
+import { audit } from "../utils/audit";
+
+const router = Router();
+const statuses = ["draft", "pending_review", "approved", "rejected", "suspended"] as const;
+const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90);
+const validId = (value: unknown) => typeof value === "string" && mongoose.isValidObjectId(value);
+
+// Any authenticated staff member may view the directory records in the admin area.
+router.get("/", requireRole("editor"), async (req, res) => {
+  const page = Math.max(1, Math.min(1000, Number(req.query.page) || 1));
+  const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 20));
+  const status = typeof req.query.status === "string" && statuses.includes(req.query.status as any) ? req.query.status : undefined;
+  const filter = status ? { moderationStatus: status } : {};
+  const [items, total] = await Promise.all([
+    ProfessionalListing.find(filter).select("displayName slug categoryId locationId moderationStatus createdAt updatedAt publishedAt").sort({ updatedAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    ProfessionalListing.countDocuments(filter)
+  ]);
+  res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+});
+
+router.get("/:id", requireRole("editor"), async (req, res) => {
+  if (!validId(req.params.id)) return res.status(400).json({ error: "Invalid listing ID" });
+  const listing = await ProfessionalListing.findById(req.params.id).lean();
+  if (!listing) return res.status(404).json({ error: "Listing not found" });
+  res.json({ listing });
+});
+
+router.post("/", requireRole("editor"), async (req, res) => {
+  const body = req.body || {};
+  const displayName = typeof body.displayName === "string" ? body.displayName.trim() : "";
+  const publicBio = typeof body.publicBio === "string" ? body.publicBio.trim() : "";
+  const categoryId = body.categoryId;
+  const locationId = body.locationId;
+  if (displayName.length < 2 || displayName.length > 100) return res.status(400).json({ error: "Display name must be 2–100 characters" });
+  if (publicBio.length < 20 || publicBio.length > 3000) return res.status(400).json({ error: "Public bio must be 20–3000 characters" });
+  if (!validId(categoryId) || !validId(locationId)) return res.status(400).json({ error: "Select a valid category and location" });
+  if (body.adultEligibilityChecked !== true || body.consentConfirmed !== true) return res.status(400).json({ error: "Adult eligibility and explicit consent must be confirmed before submitting a listing" });
+  const slug = slugify(displayName);
+  if (!slug) return res.status(400).json({ error: "A valid URL slug could not be generated" });
+  const uniqueSlug = `${slug}-${new mongoose.Types.ObjectId().toString().slice(-6)}`;
+  const portfolioMedia = Array.isArray(body.portfolioMedia) ? body.portfolioMedia.filter((x: unknown) => typeof x === "string" && x.length <= 500).slice(0, 12) : [];
+  const listing = await ProfessionalListing.create({ displayName, slug: uniqueSlug, categoryId, locationId, publicBio, portfolioMedia, adultEligibilityChecked: true, consentConfirmed: true, moderationStatus: "pending_review" });
+  await audit(req,res,"listing.created","listing",String(listing._id),{status:listing.moderationStatus});
+  res.status(201).json({ listing });
+});
+
+router.patch("/:id", requireRole("editor"), async (req, res) => {
+  if (!validId(req.params.id)) return res.status(400).json({ error: "Invalid listing ID" });
+  const listing = await ProfessionalListing.findById(req.params.id);
+  if (!listing) return res.status(404).json({ error: "Listing not found" });
+  if (listing.moderationStatus === "approved" && (res.locals.adminUser?.role as string) === "editor") return res.status(403).json({ error: "Editors cannot edit approved listings" });
+  const body = req.body || {};
+  if (body.displayName !== undefined) {
+    if (typeof body.displayName !== "string" || body.displayName.trim().length < 2 || body.displayName.trim().length > 100) return res.status(400).json({ error: "Display name must be 2–100 characters" });
+    listing.displayName = body.displayName.trim();
+  }
+  if (body.publicBio !== undefined) {
+    if (typeof body.publicBio !== "string" || body.publicBio.trim().length < 20 || body.publicBio.trim().length > 3000) return res.status(400).json({ error: "Public bio must be 20–3000 characters" });
+    listing.publicBio = body.publicBio.trim();
+  }
+  if (body.categoryId !== undefined) {
+    if (!validId(body.categoryId)) return res.status(400).json({ error: "Invalid category ID" });
+    listing.categoryId = body.categoryId;
+  }
+  if (body.locationId !== undefined) {
+    if (!validId(body.locationId)) return res.status(400).json({ error: "Invalid location ID" });
+    listing.locationId = body.locationId;
+  }
+  if (body.portfolioMedia !== undefined) {
+    if (!Array.isArray(body.portfolioMedia) || body.portfolioMedia.length > 12 || body.portfolioMedia.some((x: unknown) => typeof x !== "string" || x.length > 500)) return res.status(400).json({ error: "Portfolio media must contain up to 12 valid media references" });
+    listing.portfolioMedia = body.portfolioMedia;
+  }
+  // Content edits always return the record to moderation; clients cannot set status or publish dates.
+  listing.moderationStatus = "pending_review";
+  listing.publishedAt = null;
+  await listing.save();
+  await audit(req,res,"listing.updated","listing",String(listing._id),{status:listing.moderationStatus});
+  res.json({ listing });
+});
+
+router.patch("/:id/moderation", requireRole("admin"), async (req, res) => {
+  if (!validId(req.params.id)) return res.status(400).json({ error: "Invalid listing ID" });
+  const status = req.body?.status;
+  if (!["approved", "rejected", "suspended", "pending_review"].includes(status)) return res.status(400).json({ error: "Invalid moderation status" });
+  const listing = await ProfessionalListing.findById(req.params.id);
+  if (!listing) return res.status(404).json({ error: "Listing not found" });
+  if (!listing.adultEligibilityChecked || !listing.consentConfirmed) return res.status(409).json({ error: "Eligibility and consent checks are required before moderation" });
+  listing.moderationStatus = status;
+  listing.publishedAt = status === "approved" ? new Date() : null;
+  await listing.save();
+  await audit(req,res,"listing.moderated","listing",String(listing._id),{status});
+  res.json({ listing });
+});
+
+export default router;
