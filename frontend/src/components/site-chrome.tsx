@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteFaq } from "@/components/site-faq";
 
 export function SiteHeader() {
   return <header className="topbar">
@@ -17,11 +18,11 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  return <footer className="footer"><div className="shell footer-content">
+  return <><SiteFaq /><footer className="footer"><div className="shell footer-content">
     <span>© {new Date().getFullYear()} Saumya Kapoor · Bengaluru professional directory</span>
     <nav aria-label="Footer navigation"><Link href="/privacy-request">Privacy request</Link><Link href="/sitemap.xml">Sitemap</Link></nav>
     <small>Lawful, non-sexual professional and event listings. Profiles are published only after review.</small>
-  </div></footer>;
+  </div></footer></>;
 }
 
 export function JsonLd({ data }: { data: Record<string, unknown> }) {

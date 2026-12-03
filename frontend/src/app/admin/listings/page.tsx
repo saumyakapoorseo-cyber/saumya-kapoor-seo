@@ -37,9 +37,12 @@ export default function ListingsPage() {
   const [locations, setLocations] = useState<Taxon[]>([]);
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [images, setImages] = useState<File[]>([]);
   const [retryUpload, setRetryUpload] = useState<RetryUpload | null>(null);
@@ -48,18 +51,19 @@ export default function ListingsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const query = status === "all" ? "" : `?status=${encodeURIComponent(status)}`;
+      const query = `?page=${page}&limit=20${status === "all" ? "" : `&status=${encodeURIComponent(status)}`}`;
       const response = await fetch(`${API}/admin/listings${query}`, { credentials: "include" });
       if (response.status === 401) { router.replace("/admin/login"); return; }
       const data = await response.json();
       if (!response.ok) throw Error(data.error || "Unable to load listings");
       setItems(data.items || []);
+      setPages(data.pagination?.pages || 1);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to load listings");
     } finally {
       setLoading(false);
     }
-  }, [status, router]);
+  }, [status, page, router]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
@@ -85,24 +89,41 @@ export default function ListingsPage() {
     setNotice("");
   }
 
+  async function edit(item: Listing) {
+    setNotice("");
+    try {
+      const response = await fetch(`${API}/admin/listings/${item._id}`, { credentials: "include" });
+      if (response.status === 401) { router.replace("/admin/login"); return; }
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || "Unable to load listing");
+      const listing = data.listing;
+      setEditingId(item._id);
+      setForm({ displayName: listing.displayName, publicBio: listing.publicBio, categoryId: String(listing.categoryId), locationId: String(listing.locationId) });
+      setImages([]);
+      setShowForm(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Unable to load listing"); }
+  }
+
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setNotice("");
     try {
-      const response = await fetch(`${API}/admin/listings`, {
-        method: "POST",
+      const response = await fetch(editingId ? `${API}/admin/listings/${editingId}` : `${API}/admin/listings`, {
+        method: editingId ? "PATCH" : "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, adultEligibilityChecked: true, consentConfirmed: true }),
+        body: JSON.stringify(editingId ? form : { ...form, adultEligibilityChecked: true, consentConfirmed: true }),
       });
       const data = await response.json();
       if (!response.ok) throw Error(data.error || "Unable to create listing");
 
-      const listingId = data.listing._id as string;
+      const listingId = (editingId || data.listing._id) as string;
       const displayName = data.listing.displayName as string;
       const selectedImages = images;
       setForm({ displayName: "", publicBio: "", categoryId: "", locationId: "" });
+      setEditingId(null);
       setImages([]);
       setShowForm(false);
 
@@ -110,12 +131,12 @@ export default function ListingsPage() {
         const result = await uploadListingImages(listingId, selectedImages);
         if (result.failed.length) {
           setRetryUpload({ listingId, displayName, files: result.failed });
-          setNotice(`Listing submitted. ${result.uploaded} image(s) queued; ${result.failed.length} upload(s) failed. Retry below.`);
+          setNotice(`${editingId ? "Listing updated" : "Listing submitted"}. ${result.uploaded} image(s) queued; ${result.failed.length} upload(s) failed. Retry below.`);
         } else {
-          setNotice(`Listing submitted. ${result.uploaded} image(s) queued for review; approved images will appear in the profile gallery.`);
+          setNotice(`${editingId ? "Listing updated" : "Listing submitted"}. ${result.uploaded} image(s) queued for review; approved images will appear in the profile gallery.`);
         }
       } else {
-        setNotice("Listing submitted for moderation.");
+        setNotice(editingId ? "Listing updated and resubmitted for moderation." : "Listing submitted for moderation.");
       }
       await load();
     } catch (error) {
@@ -163,10 +184,11 @@ export default function ListingsPage() {
       <h1 style={{ fontFamily: "'Playfair Display',serif", fontSize: 38, margin: "8px 0" }}>Professional listings</h1>
       <p className="muted">Manage non-sexual professional directory profiles. New and edited records enter moderation and are not public until approved.</p>
       <div className="listing-toolbar">
-        <select value={status} onChange={event => setStatus(event.target.value)}><option value="all">All statuses</option><option value="draft">Draft</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option></select>
-        <button className="btn" onClick={() => setShowForm(value => !value)}>{showForm ? "Close form" : "Add listing"}</button>
+        <select value={status} onChange={event => { setPage(1); setStatus(event.target.value); }}><option value="all">All statuses</option><option value="draft">Draft</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option></select>
+        <button className="btn" onClick={() => { if (showForm) { setEditingId(null); setForm({ displayName: "", publicBio: "", categoryId: "", locationId: "" }); setImages([]); } setShowForm(value => !value); }}>{showForm ? "Close form" : "Add listing"}</button>
       </div>
       {showForm && <form className="listing-form" onSubmit={create}>
+        <h2>{editingId ? "Edit listing" : "Add a listing"}</h2>
         <label>Display name<input required minLength={2} maxLength={100} value={form.displayName} onChange={event => setForm({ ...form, displayName: event.target.value })} /></label>
         <label>Public biography<textarea required minLength={20} maxLength={3000} rows={4} value={form.publicBio} onChange={event => setForm({ ...form, publicBio: event.target.value })} /></label>
         <label>Category<select required value={form.categoryId} onChange={event => setForm({ ...form, categoryId: event.target.value })}><option value="">Choose a category</option>{categories.filter(item => item.isActive !== false).map(item => <option key={item._id} value={item._id}>{item.name}</option>)}</select></label>
@@ -174,13 +196,14 @@ export default function ListingsPage() {
         <label>Profile images (up to 12; JPEG, PNG, or WebP; 4 MB max each)<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event => selectImages(event.target.files)} /></label>
         {images.length > 0 && <p className="muted">{images.length} image(s) selected: {images.map(file => file.name).join(", ")}</p>}
         <p className="muted">Images are uploaded privately and must be approved under Media review before appearing in the profile gallery. By submitting, you confirm the person is an adult and has explicitly consented to this public directory listing. Use only media you have permission to publish.</p>
-        <button className="btn" disabled={busy}>{busy ? "Submitting…" : "Submit for moderation"}</button>
+        <button className="btn" disabled={busy}>{busy ? "Saving…" : editingId ? "Save and resubmit for moderation" : "Submit for moderation"}</button>
       </form>}
       {notice && <p role="status" className="muted">{notice}</p>}
       {retryUpload && <section className="stat"><h2>Retry image uploads for {retryUpload.displayName}</h2><p className="muted">{retryUpload.files.map(file => file.name).join(", ")}</p><button className="btn" disabled={busy} onClick={retryFailedUploads}>{busy ? "Uploading…" : `Retry ${retryUpload.files.length} image(s)`}</button></section>}
-      <div className="table-wrap"><table><thead><tr><th>Name</th><th>Slug</th><th>Status</th><th>Created</th><th>Moderation</th></tr></thead><tbody>
-        {loading ? <tr><td colSpan={5}>Loading…</td></tr> : items.length ? items.map(item => <tr key={item._id}><td>{item.displayName}</td><td>{item.slug}</td><td><span className={`status status-${item.moderationStatus}`}>{item.moderationStatus.replaceAll("_", " ")}</span></td><td>{new Date(item.createdAt).toLocaleDateString()}</td><td>{role !== "editor" && item.moderationStatus === "pending_review" ? <><button className="text-action" onClick={() => moderate(item, "approved")}>Approve</button> <button className="text-action" onClick={() => moderate(item, "rejected")}>Reject</button></> : <span className="muted">—</span>}</td></tr>) : <tr><td colSpan={5}>No listings found.</td></tr>}
+      <div className="table-wrap"><table><thead><tr><th>Name</th><th>Slug</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>
+        {loading ? <tr><td colSpan={5}>Loading…</td></tr> : items.length ? items.map(item => <tr key={item._id}><td>{item.displayName}</td><td>{item.slug}</td><td><span className={`status status-${item.moderationStatus}`}>{item.moderationStatus.replaceAll("_", " ")}</span></td><td>{new Date(item.createdAt).toLocaleDateString()}</td><td>{(role !== "editor" || item.moderationStatus !== "approved") && <button className="text-action" onClick={() => edit(item)}>Edit</button>}{role !== "editor" && item.moderationStatus === "pending_review" ? <><button className="text-action" onClick={() => moderate(item, "approved")}>Approve</button> <button className="text-action" onClick={() => moderate(item, "rejected")}>Reject</button></> : null}</td></tr>) : <tr><td colSpan={5}>No listings found.</td></tr>}
       </tbody></table></div>
+      {pages > 1 && <nav className="pagination" aria-label="Listing pages"><button className="text-action" disabled={page <= 1 || loading} onClick={() => setPage(value => value - 1)}>← Previous</button><span>Page {page} of {pages}</span><button className="text-action" disabled={page >= pages || loading} onClick={() => setPage(value => value + 1)}>Next →</button></nav>}
     </main>
   </div>;
 }

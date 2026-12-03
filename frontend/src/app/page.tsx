@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { JsonLd, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { publicApi, PublicCategory, PublicListing, PublicLocation } from "@/lib/public-api";
+import { faqs } from "@/components/site-faq";
 
 export const revalidate = 180;
 export const metadata: Metadata = {
@@ -10,13 +11,6 @@ export const metadata: Metadata = {
   description: "Explore reviewed professional and event profiles across Bengaluru. Browse localities, view profile galleries, and read clear listing information.",
   alternates: { canonical: "/" },
 };
-
-const faqs = [
-  { question: "What kind of professionals are listed?", answer: "This directory is for lawful, non-sexual professional and event listings. Every public profile is subject to eligibility, consent, and moderation checks." },
-  { question: "How do I browse by Bengaluru locality?", answer: "Open the locations directory and choose an active area to see the profiles listed there." },
-  { question: "How are profile photos reviewed?", answer: "Photos are normalized, kept private while pending, and shown publicly only after an administrator approves them." },
-  { question: "How can I report a profile or request removal?", answer: "Use the report or takedown form on a profile. Privacy access, correction, and erasure requests can be submitted through the privacy request page." },
-];
 
 export default async function HomePage() {
   const [categoryData, locationData, listingData] = await Promise.all([
@@ -81,17 +75,31 @@ export default async function HomePage() {
         <div className="grid category-grid">{categories.slice(0, 6).map(item => <Link className="tile category-card" key={item.slug} href={`/category/${item.slug}`}><span className="eyebrow">Directory category</span><h3>{item.name}</h3><p>{item.description || "Browse reviewed professional profiles in this category."}</p><span className="profile-link">Explore profiles <span aria-hidden="true">→</span></span></Link>)}</div>
       </section>}
 
+      <section className="section shell home-guide">
+        <div className="section-head"><div><p className="eyebrow">Browse with confidence</p><h2>Find a profile with the details that matter</h2></div></div>
+        <p className="page-intro">Start with the service you need or the part of Bengaluru that works for you. Each profile brings the key details together so you can decide what to explore next.</p>
+        <div className="grid">
+          <article className="tile"><h3>Choose a service</h3><p>Explore professional and event service categories, then compare approved profiles in the area you have in mind.</p><Link className="profile-link" href="/categories">Browse categories <span aria-hidden="true">→</span></Link></article>
+          <article className="tile"><h3>Start with a locality</h3><p>Browse Bengaluru localities to find listings near a neighbourhood that suits your plans.</p><Link className="profile-link" href="/locations">Browse locations <span aria-hidden="true">→</span></Link></article>
+          <article className="tile"><h3>Review profile details</h3><p>Read the public information and view approved portfolio photos. Use the report or privacy channels if something needs attention.</p><Link className="profile-link" href="/privacy-request">Privacy support <span aria-hidden="true">→</span></Link></article>
+        </div>
+      </section>
+
       <section className="standards-band" id="standards">
         <div className="shell standards-layout"><div><p className="eyebrow">Our standards</p><h2>Clear profiles.<br />Respectful listings.</h2><p>We publish only lawful, non-sexual professional and event listings. Profiles require adult eligibility and explicit consent, and photos stay private until review is complete.</p><Link className="btn secondary" href="/privacy-request">Privacy and removal requests</Link></div>
           <div className="standards-list"><article><span>01</span><div><h3>Consent before publishing</h3><p>Listing eligibility and consent are required before a profile can be approved.</p></div></article><article><span>02</span><div><h3>Photos reviewed by a person</h3><p>Uploaded media is processed safely and remains private until an administrator approves it.</p></div></article><article><span>03</span><div><h3>Report and privacy channels</h3><p>Every profile has a reporting path, and privacy requests have a separate review process.</p></div></article></div>
         </div>
       </section>
 
-      <section className="section shell faq-section">
-        <div className="section-head"><div><p className="eyebrow">Helpful information</p><h2>Frequently asked questions</h2></div></div>
-        <div className="faq-grid">{faqs.map(faq => <details className="faq-item" key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div>
-      </section>
     </main>
+    <section className="home-cta" aria-labelledby="home-cta-heading">
+      <div className="shell home-cta-content">
+        <p className="eyebrow">Your next step</p>
+        <h2 id="home-cta-heading">Explore Bengaluru’s professional directory</h2>
+        <p>Browse reviewed profiles by service or locality, with clear information and approved photos.</p>
+        <div className="actions"><Link className="btn" href="/categories">Explore categories</Link><Link className="btn secondary" href="/locations">Browse locations</Link></div>
+      </div>
+    </section>
     <SiteFooter />
   </>;
 }
