@@ -1,11 +1,11 @@
 import "dotenv/config";
 
 async function startLocalApi() {
-  // The npm dev command always serves localhost over HTTP, even if PowerShell inherited production settings.
+  // Keep the local API in development mode even if the shell inherited production settings.
   process.env.NODE_ENV = "development";
   const { default: app } = await import("./server");
   const port = Number(process.env.PORT || 4000);
-  app.listen(port, () => console.log(`API listening on ${port} (development cookies)`));
+  app.listen(port, () => console.log(`API listening on ${port}`));
 }
 
 void startLocalApi().catch((error: unknown) => {

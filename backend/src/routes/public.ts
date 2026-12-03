@@ -43,7 +43,7 @@ router.get("/videos", async (_req, res) => {
     .select("title description source videoId publishedAt")
     .sort({ publishedAt: -1 }).skip((page - 1) * limit).limit(limit).lean(), Video.countDocuments(filter)]);
   res.set("Cache-Control", "public, max-age=30, s-maxage=60");
-  res.json({ items: items.map((item: any) => ({ ...item, source: item.source || "youtube", videoUrl: item.source === "upload" ? `/api/admin/videos/${item._id}/file` : undefined })), pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  res.json({ items: items.map((item: any) => ({ ...item, source: item.source || "youtube", videoUrl: item.source === "upload" ? `/api/videos/${item._id}/file` : undefined })), pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 });
 
 router.get("/gallery", async (req, res) => {
@@ -155,8 +155,8 @@ router.post("/profiles/:slug/reviews", reviewSubmitLimit, async (req, res) => {
   const rating = Number(req.body?.rating);
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ error: "Choose a rating from 1 to 5 stars" });
   if (reviewText.length < 10 || reviewText.length > 1500) return res.status(400).json({ error: "Review must be 10–1500 characters" });
-  const review = await ProfileReview.create({ listingId: listing._id, reviewerName: reviewerName || "Guest", rating, reviewText, status: "pending_review" });
-  res.status(201).json({ review: { id: String(review._id), status: review.status }, message: "Thanks. Your review is pending approval." });
+  const review = await ProfileReview.create({ listingId: listing._id, reviewerName: reviewerName || "Guest", rating, reviewText, status: "approved" });
+  res.status(201).json({ review: { id: String(review._id), status: review.status }, message: "Thanks. Your review has been published." });
 });
 
 router.get("/profiles/:slug", async (req, res) => {

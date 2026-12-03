@@ -9,11 +9,7 @@ const MediaAssetSchema = new Schema({
   height: { type: Number, required: true },
   listingId: { type: Schema.Types.ObjectId, ref: "ProfessionalListing", default: null },
   galleryVisible: { type: Boolean, default: false, index: true },
-  uploadedBy: { type: Schema.Types.ObjectId, ref: "AdminUser", required: true },
-  status: { type: String, enum: ["pending_review", "approved", "rejected"], default: "pending_review", index: true },
-  reviewedBy: { type: Schema.Types.ObjectId, ref: "AdminUser", default: null },
-  reviewedAt: { type: Date, default: null },
-  rejectionReason: { type: String, maxlength: 500, default: "" }
+  status: { type: String, enum: ["pending_review", "approved", "rejected"], default: "approved", index: true },
 }, { timestamps: true });
 
 export const MediaAsset = models.MediaAsset || model("MediaAsset", MediaAssetSchema);

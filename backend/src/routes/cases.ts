@@ -1,6 +1,22 @@
-import {Router} from "express";import mongoose from "mongoose";import {ProfessionalListing} from "../models/ProfessionalListing";import {ModerationCase} from "../models/ModerationCase";import {requireRole} from "../middleware/requireRole";import {audit} from "../utils/audit";
-const router=Router();
-router.post("/",async(req,res)=>{const listingId=String(req.body?.listingId||""),kind=req.body?.kind,reason=typeof req.body?.reason==="string"?req.body.reason.trim():"",email=typeof req.body?.email==="string"?req.body.email.trim().toLowerCase():"";if(!mongoose.isValidObjectId(listingId)||!(["report","appeal","takedown"] as string[]).includes(kind)||reason.length<10||reason.length>2000||email.length>254|| (email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return res.status(400).json({error:"Provide a valid case type, listing, reason and optional contact email"});const listing=await ProfessionalListing.findById(listingId).select("_id");if(!listing)return res.status(404).json({error:"Listing not found"});const item=await ModerationCase.create({listingId,kind,reason,contactEmail:email});res.status(201).json({case:{id:String(item._id),status:item.status}});});
-router.get("/",requireRole("admin"),async(req,res)=>{const status=["open","in_review","resolved","dismissed"].includes(String(req.query.status))?String(req.query.status):undefined;const filter=status?{status}:{};const items=await ModerationCase.find(filter).populate("listingId","displayName slug moderationStatus").sort({createdAt:-1}).limit(100).lean();res.json({items});});
-router.patch("/:id",requireRole("admin"),async(req,res)=>{if(!mongoose.isValidObjectId(req.params.id))return res.status(400).json({error:"Invalid case ID"});const item=await ModerationCase.findById(req.params.id);if(!item)return res.status(404).json({error:"Case not found"});const {status,resolution}=req.body||{};if(!["open","in_review","resolved","dismissed"].includes(status))return res.status(400).json({error:"Invalid case status"});if(typeof resolution!=="string"||resolution.length>2000)return res.status(400).json({error:"Resolution must be at most 2000 characters"});item.status=status;item.resolution=resolution.trim();item.resolvedBy=res.locals.adminUser._id;await item.save();if(item.kind==="takedown"&&status==="resolved"){await ProfessionalListing.updateOne({_id:item.listingId},{$set:{moderationStatus:"suspended",publishedAt:null}});}await audit(req,res,"moderation.case_updated","case",String(item._id),{status,kind:item.kind});res.json({item});});
+import { Router } from "express";
+import mongoose from "mongoose";
+import { ProfessionalListing } from "../models/ProfessionalListing";
+import { ModerationCase } from "../models/ModerationCase";
+
+const router = Router();
+
+router.post("/", async (req, res) => {
+  const listingId = String(req.body?.listingId || "");
+  const kind = req.body?.kind;
+  const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  if (!mongoose.isValidObjectId(listingId) || !( ["report", "appeal", "takedown"] as string[]).includes(kind) || reason.length < 10 || reason.length > 2000 || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    return res.status(400).json({ error: "Provide a valid case type, listing, reason and optional contact email" });
+  }
+  const listing = await ProfessionalListing.findById(listingId).select("_id");
+  if (!listing) return res.status(404).json({ error: "Listing not found" });
+  const item = await ModerationCase.create({ listingId, kind, reason, contactEmail: email });
+  res.status(201).json({ case: { id: String(item._id) } });
+});
+
 export default router;

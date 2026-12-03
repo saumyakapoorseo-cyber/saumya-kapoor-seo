@@ -25,7 +25,7 @@ const DEFAULT_LOCATIONS = [
 
 let seedPromise: Promise<void> | null = null;
 
-/** Create the initial Bengaluru locality pages once, without overwriting admin edits. */
+/** Create the initial Bengaluru locality pages once without overwriting existing values. */
 export function seedDefaultLocations(): Promise<void> {
   if (!seedPromise) {
     seedPromise = Promise.all(DEFAULT_LOCATIONS.map(async ([city, slug]) => {
