@@ -10,7 +10,7 @@ import { ContactActions } from "@/components/contact-actions";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Bengaluru Professional Directory",
-  description: "Explore reviewed professional and event profiles across Bengaluru. Browse localities, view profile galleries, and read clear listing information.",
+  description: "Explore adult companion and model profiles across Bengaluru. Browse localities, view approved photos, and compare clear profile details.",
   alternates: { canonical: "/" },
 };
 
@@ -30,7 +30,7 @@ export default async function HomePage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${base}/#organization`, name: "Saumya Kapoor", url: base, logo: `${base}/icon.svg`, description: "A reviewed directory of lawful, non-sexual professional and event listings." },
+      { "@type": "Organization", "@id": `${base}/#organization`, name: "Saumya Kapoor", url: base, logo: `${base}/icon.svg`, description: "An adult companion and model directory in Bengaluru." },
       { "@type": "WebSite", "@id": `${base}/#website`, name: "Saumya Kapoor", url: base, inLanguage: "en-IN", publisher: { "@id": `${base}/#organization` } },
       { "@type": "FAQPage", mainEntity: faqs.map(faq => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })) },
     ],
@@ -43,7 +43,7 @@ export default async function HomePage() {
       <section className="hero directory-hero">
         <div className="shell hero-content">
           <div className="hero-copy-column">
-            <p className="eyebrow">Bengaluru · Professional directory</p>
+            <p className="eyebrow">Bengaluru · Companion directory</p>
             <h1>Good people.<br /><span>Good work.</span></h1>
             <p className="hero-copy">Find a professional who fits your plans. Explore thoughtful profiles, real details, and reviewed photos—all in one place.</p>
             <div className="actions">
@@ -77,6 +77,40 @@ export default async function HomePage() {
         </div>
       </section>}
 
+      <section className="home-companions section shell" aria-labelledby="home-companions-heading">
+        <div className="home-companions-intro">
+          <p className="eyebrow">Saumya Kapoor · Bangalore</p>
+          <h2 id="home-companions-heading">Why choose Saumya Kapoor?</h2>
+          <p>Discover companion and model profiles across Bangalore with clear details, approved photos, and direct contact options. Take your time, choose the profile that feels right for you, and agree on plans respectfully.</p>
+          <p>Profiles are checked for adult eligibility and consent before publication. Contact a listing by call or WhatsApp where available; conversations happen directly between you and the listed companion.</p>
+        </div>
+
+        <div className="home-companion-values">
+          <article><span>✓</span><div><h3>Reviewed profiles</h3><p>Adult eligibility and consent are required before a profile is published.</p></div></article>
+          <article><span>◈</span><div><h3>Privacy minded</h3><p>Browse privately and share only the information needed when making contact.</p></div></article>
+          <article><span>✦</span><div><h3>A diverse selection</h3><p>Explore different styles, personalities, and local profiles around Bangalore.</p></div></article>
+          <article><span>♡</span><div><h3>Respect comes first</h3><p>Clear communication and respect for personal boundaries matter.</p></div></article>
+          <article><span>⌕</span><div><h3>Easy WhatsApp contact</h3><p>Use WhatsApp or call when those contact options are listed on a profile.</p></div></article>
+          <article><span>✧</span><div><h3>Safety and hygiene</h3><p>Discuss expectations and practical details directly before arranging to meet.</p></div></article>
+          <article><span>ॐ</span><div><h3>Atithi Devo Bhava</h3><p>We value warmth, courtesy, dignity, and thoughtful hospitality.</p></div></article>
+          <article><span>↗</span><div><h3>Direct point of contact</h3><p>Reach out through the contact details shown on each profile.</p></div></article>
+        </div>
+
+        <div className="home-companion-stories">
+          <article className="tile">
+            <p className="eyebrow">A more personal connection</p><h3>Girlfriend-style companionship in Bangalore</h3>
+            <p>Explore profiles for warm, attentive companionship. Each listing shares details to help you decide who to contact and what suits your plans.</p>
+            <details><summary>Read more</summary><p>Use the listed contact options to discuss availability and arrangements directly. Take time to communicate clearly and confirm practical details before meeting.</p></details>
+          </article>
+          <article className="tile">
+            <p className="eyebrow">Models and companions</p><h3>VIP profiles from Bangalore</h3>
+            <p>Browse a varied selection of model and companion profiles across the city, with approved photos and direct contact details where available.</p>
+            <details><summary>Read more</summary><p>Filter by age, locality, and category to find profiles that match your preferences, then open a profile for more information.</p></details>
+            <Link className="profile-link" href="/categories">Explore categories <span aria-hidden="true">→</span></Link>
+          </article>
+        </div>
+      </section>
+
       {categories.length > 0 && <section className="section shell" id="categories">
         <div className="section-head"><div><p className="eyebrow">Explore by service</p><h2>Professional categories</h2></div><Link className="text-link" href="/categories">All categories <span aria-hidden="true">→</span></Link></div>
         <div className="grid category-grid">{categories.map(item => <Link className="tile category-card" key={item.slug} href={`/category/${item.slug}`}><span className="eyebrow">Directory category</span><h3>{item.name}</h3><p>{item.description || "Browse reviewed professional profiles in this category."}</p><span className="profile-link">Explore profiles <span aria-hidden="true">→</span></span></Link>)}</div>
@@ -94,14 +128,14 @@ export default async function HomePage() {
         <div className="section-head"><div><p className="eyebrow">Browse with confidence</p><h2>Find a profile with the details that matter</h2></div></div>
         <p className="page-intro">Start with the service you need or the part of Bengaluru that works for you. Each profile brings the key details together so you can decide what to explore next.</p>
         <div className="grid">
-          <article className="tile"><h3>Choose a service</h3><p>Explore professional and event service categories, then compare approved profiles in the area you have in mind.</p><Link className="profile-link" href="/categories">Browse categories <span aria-hidden="true">→</span></Link></article>
+          <article className="tile"><h3>Choose a category</h3><p>Explore companion and model categories, then compare approved profiles in the area you have in mind.</p><Link className="profile-link" href="/categories">Browse categories <span aria-hidden="true">→</span></Link></article>
           <article className="tile"><h3>Filter your search</h3><p>Choose an age range, city, and professional category to narrow the directory to profiles that fit your needs.</p><Link className="profile-link" href="#find-profiles">Find a professional <span aria-hidden="true">→</span></Link></article>
           <article className="tile"><h3>Review profile details</h3><p>Read the public information and view approved portfolio photos. Use the report or privacy channels if something needs attention.</p><Link className="profile-link" href="/privacy-request">Privacy support <span aria-hidden="true">→</span></Link></article>
         </div>
       </section>
 
       <section className="standards-band" id="standards">
-        <div className="shell standards-layout"><div><p className="eyebrow">Our standards</p><h2>Clear profiles.<br />Respectful listings.</h2><p>We publish only lawful, non-sexual professional and event listings. Profiles require adult eligibility and explicit consent, and photos stay private until review is complete.</p><Link className="btn secondary" href="/privacy-request">Privacy and removal requests</Link></div>
+        <div className="shell standards-layout"><div><p className="eyebrow">Our standards</p><h2>Clear profiles.<br />Respectful listings.</h2><p>Profiles require adult eligibility and explicit consent. We prioritize privacy, respectful communication, and clear listing details.</p><Link className="btn secondary" href="/privacy-request">Privacy and removal requests</Link></div>
           <div className="standards-list"><article><span>01</span><div><h3>Consent before publishing</h3><p>Listing eligibility and consent are required before a profile can be approved.</p></div></article><article><span>02</span><div><h3>Photos reviewed by a person</h3><p>Uploaded media is processed safely and remains private until an administrator approves it.</p></div></article><article><span>03</span><div><h3>Report and privacy channels</h3><p>Every profile has a reporting path, and privacy requests have a separate review process.</p></div></article></div>
         </div>
       </section>
@@ -115,7 +149,7 @@ export default async function HomePage() {
     <section className="home-cta" aria-labelledby="home-cta-heading">
       <div className="shell home-cta-content">
         <p className="eyebrow">Your next step</p>
-        <h2 id="home-cta-heading">Explore Bengaluru’s professional directory</h2>
+        <h2 id="home-cta-heading">Explore Bengaluru’s companion directory</h2>
         <p>Browse reviewed profiles by service or locality, with clear information and approved photos.</p>
         <div className="actions"><Link className="btn" href="#find-profiles">Find a professional</Link><Link className="btn secondary" href="/articles">Read the journal</Link></div>
       </div>

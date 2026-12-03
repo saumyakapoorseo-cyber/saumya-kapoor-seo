@@ -108,7 +108,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
         </article>)}</div>
       </section>}
       {item._id && <ReportForm listingId={item._id} />}
-      <p className="muted profile-disclaimer">This directory provides information about lawful, non-sexual professional and event services. It does not arrange paid sexual services or bookings.</p>
+      <p className="muted profile-disclaimer">This profile is intended for adults. Contact details are provided for direct communication with the listed companion.</p>
     </main>
     <SiteFooter />
   </>;

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Bengaluru Locations",
-  description: "Browse the active Bengaluru localities in the Saumya Kapoor professional directory and open profiles by area.",
+  description: "Browse Bengaluru localities and explore companion and model profiles by area.",
   alternates: { canonical: "/locations" },
 };
 
@@ -21,7 +21,7 @@ export default async function LocationsPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Bengaluru professional directory locations",
+    name: "Bengaluru companion directory locations",
     description: "Active localities available in the Bengaluru directory.",
     url: `${base}/locations`,
     mainEntity: { "@type": "ItemList", itemListElement: locations.map((location, index) => ({ "@type": "ListItem", position: index + 1, name: location.city, url: `${base}/location/${location.slug}` })) },
@@ -33,12 +33,12 @@ export default async function LocationsPage() {
     <main id="main-content" className="shell public-page directory-page">
       <Breadcrumbs items={crumbs} />
       <p className="eyebrow">Bengaluru directory</p><h1>Browse by locality</h1>
-      <p className="page-intro">Choose an area to explore reviewed professional and event profiles. Each locality page shows active approved listings for that area.</p>
+      <p className="page-intro">Choose an area to explore approved companion and model profiles. Each locality page shows active listings for that area.</p>
       {locations.length ? <div className="location-grid location-page-grid">{locations.map(location => <Link className="location-card" key={location.slug} href={`/location/${location.slug}`}>
         {getLocationImage(location.slug) && <Image className="location-card-image" src={getLocationImage(location.slug)!} alt="" width={900} height={600} sizes="(max-width: 650px) 50vw, (max-width: 1000px) 33vw, 25vw" />}
         <span className="location-card-content"><span className="location-pin" aria-hidden="true">⌖</span><span><strong>{location.city}</strong><small>{location.state}, {location.country}</small></span><span className="location-arrow" aria-hidden="true">↗</span></span>
       </Link>)}</div> : <p className="empty-state">No locations are currently available.</p>}
-      <p className="directory-note">Profiles are informational listings for lawful, non-sexual professional and event services. Listing details are reviewed before publication.</p>
+      <p className="directory-note">Profiles are for adults and require adult eligibility and consent.</p>
     </main>
     <SiteFooter />
   </>;

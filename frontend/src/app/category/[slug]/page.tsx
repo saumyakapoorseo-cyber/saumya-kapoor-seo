@@ -31,7 +31,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
     <JsonLd data={structuredData} /><JsonLd data={breadcrumbSchema(crumbs)} /><SiteHeader />
     <main id="main-content" className="shell public-page directory-page">
       <Breadcrumbs items={crumbs} />
-      <p className="eyebrow">Bengaluru professional directory</p><h1>{data.category.name}</h1>
+      <p className="eyebrow">Bengaluru companion directory</p><h1>{data.category.name}</h1>
       <p className="page-intro">{data.category.description || `Browse reviewed ${data.category.name.toLowerCase()} profiles in Bengaluru.`}</p>
       <p className="result-count">{data.pagination.total} approved {data.pagination.total === 1 ? "profile" : "profiles"}</p>
       {data.items.length ? <div className="grid public-grid profile-cards">{data.items.map(item => <article className="tile profile-card" key={item.slug}>

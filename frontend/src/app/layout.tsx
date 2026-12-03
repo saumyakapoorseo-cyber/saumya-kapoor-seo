@@ -4,19 +4,19 @@ import { AgeGate } from "@/components/age-gate";
 
 export const metadata: Metadata = {
   metadataBase: new URL((process.env.NEXT_PUBLIC_SITE_URL || "https://saumyakapoor.com").replace(/\/$/, "")),
-  title: { default: "Saumya Kapoor | Bengaluru Professional Directory", template: "%s | Saumya Kapoor" },
-  description: "Browse reviewed professional and event profiles by category and Bengaluru locality. Lawful, non-sexual directory listings only.",
+  title: { default: "Saumya Kapoor | Bengaluru Companion Directory", template: "%s | Saumya Kapoor" },
+  description: "Browse adult companion and model profiles by category and Bengaluru locality, with clear details and contact options.",
   applicationName: "Saumya Kapoor Directory",
   creator: "Saumya Kapoor",
   icons: { icon: "/icon.svg" },
   openGraph: {
     type: "website",
     siteName: "Saumya Kapoor",
-    title: "Saumya Kapoor | Bengaluru Professional Directory",
-    description: "Browse reviewed professional and event profiles by category and Bengaluru locality.",
+    title: "Saumya Kapoor | Bengaluru Companion Directory",
+    description: "Browse adult companion and model profiles by category and Bengaluru locality.",
     locale: "en_IN",
   },
-  twitter: { card: "summary_large_image", title: "Saumya Kapoor | Bengaluru Professional Directory", description: "Browse reviewed professional and event profiles by category and Bengaluru locality." },
+  twitter: { card: "summary_large_image", title: "Saumya Kapoor | Bengaluru Companion Directory", description: "Browse adult companion and model profiles by category and Bengaluru locality." },
   robots: { index: true, follow: true },
 };
 

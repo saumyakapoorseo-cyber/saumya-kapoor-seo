@@ -13,8 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const data = await publicApi<Result>(`/locations/${encodeURIComponent(slug)}`);
   if (!data) return { title: "Location not found", robots: { index: false, follow: false } };
-  const title = `Professionals in ${data.location.city}, Bengaluru`;
-  const description = `Browse approved professional and event profiles listed in ${data.location.city}, ${data.location.state}.`;
+  const title = `Companions in ${data.location.city}, Bengaluru`;
+  const description = `Browse approved companion and model profiles in ${data.location.city}, ${data.location.state}.`;
   return { title, description, alternates: { canonical: `/location/${data.location.slug}` }, openGraph: { title, description, type: "website" } };
 }
 
@@ -26,7 +26,7 @@ export default async function LocationPage({ params, searchParams }: { params: P
   const crumbs = [{ name: "Home", href: "/" }, { name: "Locations", href: "/locations" }, { name: data.location.city, href: `/location/${data.location.slug}` }];
   const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://saumyakapoor.com").replace(/\/$/, "");
   const structuredData = {
-    "@context": "https://schema.org", "@type": "CollectionPage", name: `Professional directory in ${data.location.city}`, description: `Approved professional and event profiles listed in ${data.location.city}, ${data.location.state}.`, url: `${base}/location/${data.location.slug}`,
+    "@context": "https://schema.org", "@type": "CollectionPage", name: `Companion directory in ${data.location.city}`, description: `Approved companion and model profiles in ${data.location.city}, ${data.location.state}.`, url: `${base}/location/${data.location.slug}`,
     about: { "@type": "Place", name: data.location.city, address: { "@type": "PostalAddress", addressLocality: data.location.city, addressRegion: data.location.state, addressCountry: data.location.country } },
     mainEntity: { "@type": "ItemList", numberOfItems: data.pagination.total, itemListElement: data.items.map((item, index) => ({ "@type": "ListItem", position: (page - 1) * 24 + index + 1, url: `${base}/profiles/${item.slug}`, name: item.displayName })) },
   };
