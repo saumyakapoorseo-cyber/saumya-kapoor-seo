@@ -5,10 +5,13 @@ import { del, get, put } from "@vercel/blob";
 const storageDir = path.resolve(process.env.MEDIA_STORAGE_DIR || "./uploads");
 const useBlob = () => {
   const provider = process.env.MEDIA_STORAGE_PROVIDER;
-  if (provider === "local") return false;
+  const isProduction = process.env.NODE_ENV === "production" || process.env.VERCEL === "1";
+  // A local override is useful for development, but deployment media must never
+  // silently fall back to an instance's temporary filesystem.
+  if (provider === "local" && !isProduction) return false;
   if (provider === "vercel-blob") return true;
-  if (process.env.NODE_ENV === "development") return false;
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL_OIDC_TOKEN && process.env.BLOB_STORE_ID));
+  if (process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL_OIDC_TOKEN && process.env.BLOB_STORE_ID)) return true;
+  return isProduction;
 };
 
 /** Store sanitized WebP bytes in private Vercel Blob; local disk is development-only. */

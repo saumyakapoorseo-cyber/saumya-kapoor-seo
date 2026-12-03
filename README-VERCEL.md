@@ -58,7 +58,7 @@ The root `vercel.json` registers `/api/cron/retention` daily at 03:00 UTC. That 
 - Backend: `cd backend && npm install && cp .env.example .env && npm run dev`
 - Frontend: `cd frontend && npm install && cp .env.example .env.local && npm run dev`
 - To run both services with Vercel's injected binding locally, use `vercel dev` or `vercel dev --local` from the repository root.
-- For local media, leave `BLOB_READ_WRITE_TOKEN` unset and configure `MONGODB_URI`, `SESSION_SECRET`, `MFA_ENCRYPTION_KEY`, and `FRONTEND_ORIGINS=http://localhost:3000`.
+- To use the same private Blob store locally, set `BLOB_READ_WRITE_TOKEN` in `backend/.env`; local development automatically uses Blob when the token is present. Without it, local development uses disk storage. Configure `MONGODB_URI`, `SESSION_SECRET`, and `MFA_ENCRYPTION_KEY` as usual.
 
 ## 7. Pre-launch checks
 

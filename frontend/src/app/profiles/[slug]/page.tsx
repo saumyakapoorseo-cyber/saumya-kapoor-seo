@@ -7,6 +7,7 @@ import { publicApi, PublicListing } from "@/lib/public-api";
 import ReportForm from "./report-form";
 import ReviewSection from "./review-section";
 import { ContactActions } from "@/components/contact-actions";
+import { getProfileImage, getProfileImages } from "@/lib/profile-images";
 
 type Result = { listing: PublicListing };
 type ReviewData = { items: { reviewerName: string; rating: number; reviewText: string; createdAt: string }[]; summary: { average: number; count: number } };
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!data) return { title: "Profile not found", robots: { index: false, follow: false } };
   const item = data.listing;
   const description = item.publicBio.replace(/\s+/g, " ").slice(0, 155);
-  const images = (item.portfolioMedia || []).slice(0, 4).map(absoluteImage);
+  const images = getProfileImages(item.slug, item.portfolioMedia || []).slice(0, 4).map(absoluteImage);
   return {
     title: `${item.displayName}${item.locationId ? ` in ${item.locationId.city}` : ""}`,
     description,
@@ -40,7 +41,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   ]);
   const relatedProfiles = (relatedData?.items || []).filter(profile => profile.slug !== item.slug).slice(0, 4);
   const crumbs = [{ name: "Home", href: "/" }, { name: "Locations", href: "/locations" }, ...(item.locationId ? [{ name: item.locationId.city, href: `/location/${item.locationId.slug}` }] : []), { name: item.displayName, href: `/profiles/${item.slug}` }];
-  const imagePaths = item.portfolioMedia || [];
+  const imagePaths = getProfileImages(item.slug, item.portfolioMedia || []);
   const images = imagePaths.map(absoluteImage);
   const structuredData = {
     "@context": "https://schema.org",
@@ -103,7 +104,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
       {relatedProfiles.length > 0 && <section className="profile-related-section" aria-labelledby="related-profiles-heading">
         <div className="section-head"><div><p className="eyebrow">Continue exploring</p><h2 id="related-profiles-heading">More professionals in {item.categoryId?.name}</h2></div><Link className="text-link" href={`/category/${item.categoryId?.slug}`}>View category <span aria-hidden="true">→</span></Link></div>
         <div className="grid profile-related-grid">{relatedProfiles.map(profile => <article className="tile profile-related-card" key={profile.slug}>
-          {profile.portfolioMedia?.[0] ? <Image className="profile-card-image" src={profile.portfolioMedia[0]} alt={`${profile.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, 25vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>{profile.displayName.slice(0, 1)}</span></div>}
+          {getProfileImage(profile.slug, profile.portfolioMedia) ? <Image className="profile-card-image" src={getProfileImage(profile.slug, profile.portfolioMedia)!} alt={`${profile.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, 25vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>{profile.displayName.slice(0, 1)}</span></div>}
           <h3>{profile.displayName}</h3><p className="muted">{profile.locationId ? `${profile.locationId.city}, ${profile.locationId.state}` : item.locationId?.city}</p><Link className="profile-link" href={`/profiles/${profile.slug}`}>View profile <span aria-hidden="true">→</span></Link>
         </article>)}</div>
       </section>}

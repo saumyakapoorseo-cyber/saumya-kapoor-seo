@@ -21,7 +21,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
     {items.length ? <div className="public-gallery-grid">{items.map(item => <figure className="tile public-gallery-card" key={item.id}>
       <Image src={item.url} alt={item.originalName || "Approved gallery photo"} width={800} height={600} unoptimized />
       <figcaption>{item.originalName}</figcaption>
-    </figure>)}</div> : <p className="empty-state">Approved gallery photos will appear here once added by an administrator.</p>}
+    </figure>)}</div> : <p className="empty-state">There are no published gallery photos yet.</p>}
     {pages > 1 && <nav className="pagination" aria-label="Gallery pages">
       {page > 1 && <Link className="btn secondary" href={`/gallery?page=${page - 1}`}>Previous</Link>}
       <span>Page {page} of {pages}</span>

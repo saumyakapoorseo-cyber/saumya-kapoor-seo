@@ -6,6 +6,7 @@ import { publicApi, PublicCategory, PublicListing, PublicLocation } from "@/lib/
 import { faqs } from "@/components/site-faq";
 import { HomeProfileFilters } from "@/components/home-profile-filters";
 import { ContactActions } from "@/components/contact-actions";
+import { getProfileImage } from "@/lib/profile-images";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -67,7 +68,7 @@ export default async function HomePage() {
         <div className="section-head"><div><p className="eyebrow">Reviewed and approved</p><h2>Browse profiles</h2></div><Link className="text-link" href="/categories">Browse all categories <span aria-hidden="true">→</span></Link></div>
         <div className="grid profile-cards">
           {listings.map(item => <article className="tile profile-card" key={item.slug}>
-            {item.portfolioMedia?.[0] ? <Image className="profile-card-image" src={item.portfolioMedia[0]} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>SK</span></div>}
+            {getProfileImage(item.slug, item.portfolioMedia) ? <Image className="profile-card-image" src={getProfileImage(item.slug, item.portfolioMedia)!} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>SK</span></div>}
             <p className="eyebrow">{item.categoryId?.name || "Professional"}</p><h3>{item.displayName}</h3>
             <p>{item.publicBio.slice(0, 160)}{item.publicBio.length > 160 ? "…" : ""}</p>
             <p className="muted">{[item.age ? `${item.age} years` : "", item.locationId ? `${item.locationId.city}, ${item.locationId.state}` : "Bengaluru"].filter(Boolean).join(" · ")}</p>
@@ -136,7 +137,7 @@ export default async function HomePage() {
 
       <section className="standards-band" id="standards">
         <div className="shell standards-layout"><div><p className="eyebrow">Our standards</p><h2>Clear profiles.<br />Respectful listings.</h2><p>Profiles require adult eligibility and explicit consent. We prioritize privacy, respectful communication, and clear listing details.</p><Link className="btn secondary" href="/privacy-request">Privacy and removal requests</Link></div>
-          <div className="standards-list"><article><span>01</span><div><h3>Consent before publishing</h3><p>Listing eligibility and consent are required before a profile can be approved.</p></div></article><article><span>02</span><div><h3>Photos reviewed by a person</h3><p>Uploaded media is processed safely and remains private until an administrator approves it.</p></div></article><article><span>03</span><div><h3>Report and privacy channels</h3><p>Every profile has a reporting path, and privacy requests have a separate review process.</p></div></article></div>
+          <div className="standards-list"><article><span>01</span><div><h3>Consent before publishing</h3><p>Listing eligibility and consent are required before a profile can be approved.</p></div></article><article><span>02</span><div><h3>Approved profile photos</h3><p>Only approved photos are displayed on public profiles.</p></div></article><article><span>03</span><div><h3>Report and privacy channels</h3><p>Every profile has a reporting option, and privacy requests can be submitted through the privacy centre.</p></div></article></div>
         </div>
       </section>
 

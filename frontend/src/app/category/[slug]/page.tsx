@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, breadcrumbSchema, JsonLd, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { publicApi, PublicCategory, PublicListing } from "@/lib/public-api";
+import { getProfileImage } from "@/lib/profile-images";
 
 type Result = { category: PublicCategory; items: PublicListing[]; pagination: { page: number; pages: number; total: number } };
 
@@ -35,7 +36,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       <p className="page-intro">{data.category.description || `Browse reviewed ${data.category.name.toLowerCase()} profiles in Bengaluru.`}</p>
       <p className="result-count">{data.pagination.total} approved {data.pagination.total === 1 ? "profile" : "profiles"}</p>
       {data.items.length ? <div className="grid public-grid profile-cards">{data.items.map(item => <article className="tile profile-card" key={item.slug}>
-        {item.portfolioMedia?.[0] ? <Image className="profile-card-image" src={item.portfolioMedia[0]} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>SK</span></div>}
+        {getProfileImage(item.slug, item.portfolioMedia) ? <Image className="profile-card-image" src={getProfileImage(item.slug, item.portfolioMedia)!} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>SK</span></div>}
         <p className="eyebrow">{item.categoryId?.name || data.category.name}</p><h2>{item.displayName}</h2><p>{item.publicBio.slice(0, 180)}{item.publicBio.length > 180 ? "…" : ""}</p>
         <p className="muted">{[item.age ? `${item.age} years` : "", item.locationId ? `${item.locationId.city}, ${item.locationId.state}` : "Bengaluru"].filter(Boolean).join(" · ")}</p><ContactActions phone={item.publicPhone} /><Link className="profile-link" href={`/profiles/${item.slug}`}>View profile <span aria-hidden="true">→</span></Link>
       </article>)}</div> : <p className="empty-state">There are no approved profiles in this category yet.</p>}

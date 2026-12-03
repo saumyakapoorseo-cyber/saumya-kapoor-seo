@@ -24,6 +24,25 @@ async function publicFilter(extra: Record<string, unknown> = {}) {
   return { ...basePublicFilter, categoryId: { $in: categoryIds }, locationId: { $in: locationIds }, ...extra };
 }
 
+async function attachPortfolioMedia<T extends { _id: any; portfolioMedia?: string[] }>(listings: T[]) {
+  if (!listings.length) return listings;
+  const assets = await MediaAsset.find({ listingId: { $in: listings.map(item => item._id) }, status: "approved" })
+    .select("_id listingId createdAt").sort({ createdAt: 1 }).lean();
+  const urlsByListing = new Map<string, string[]>();
+  for (const asset of assets) {
+    const listingId = String(asset.listingId);
+    const urls = urlsByListing.get(listingId) || [];
+    urls.push(`/api/media/${asset._id}`);
+    urlsByListing.set(listingId, urls);
+  }
+  return listings.map(item => ({
+    ...item,
+    // MediaAsset is the source of truth for Blob-backed profile files. Preserve
+    // legacy paths only when no approved asset is associated with the listing.
+    portfolioMedia: urlsByListing.get(String(item._id)) || item.portfolioMedia || [],
+  }));
+}
+
 router.get("/categories", async (_req, res) => {
   const categories = await Category.find({ isActive: true }).select("name slug description sortOrder").sort({ sortOrder: 1, name: 1 }).lean();
   res.set("Cache-Control", "public, max-age=60, s-maxage=300");
@@ -72,7 +91,7 @@ router.get("/featured", async (_req, res) => {
       .populate("locationId", "city state country slug")
       .sort({ publishedAt: -1 }).limit(remaining).lean()
     : [];
-  const items = [...withImages, ...withoutImages];
+  const items = await attachPortfolioMedia([...withImages, ...withoutImages]);
   res.set("Cache-Control", "public, max-age=10, s-maxage=30");
   res.json({ items });
 });
@@ -87,7 +106,7 @@ router.get("/categories/:slug", async (req, res) => {
     ProfessionalListing.countDocuments(filter)
   ]);
   res.set("Cache-Control", "public, max-age=30, s-maxage=180");
-  res.json({ category, items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  res.json({ category, items: await attachPortfolioMedia(items), pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 });
 
 router.get("/locations/:slug", async (req, res) => {
@@ -100,7 +119,7 @@ router.get("/locations/:slug", async (req, res) => {
     ProfessionalListing.countDocuments(filter)
   ]);
   res.set("Cache-Control", "public, max-age=30, s-maxage=180");
-  res.json({ location, items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  res.json({ location, items: await attachPortfolioMedia(items), pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 });
 
 router.get("/profiles/search", async (req, res) => {
@@ -133,7 +152,7 @@ router.get("/profiles/search", async (req, res) => {
     ProfessionalListing.countDocuments(filter),
   ]);
   res.set("Cache-Control", "public, max-age=15, s-maxage=30");
-  res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  res.json({ items: await attachPortfolioMedia(items), pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 });
 
 router.get("/profiles/:slug/reviews", async (req, res) => {
@@ -163,7 +182,7 @@ router.get("/profiles/:slug", async (req, res) => {
   const listing = await ProfessionalListing.findOne(await publicFilter({ slug: req.params.slug })).select("_id displayName slug publicBio portfolioMedia categoryId locationId publishedAt age publicPhone languages orientation height ethnicity bust shaved smokes hairColor nationality gender Duration Incall Outcall").populate("categoryId", "name slug").populate("locationId", "city state country slug").lean();
   if (!listing) return res.status(404).json({ error: "Profile not found" });
   res.set("Cache-Control", "public, max-age=30, s-maxage=180");
-  res.json({ listing });
+  res.json({ listing: (await attachPortfolioMedia([listing] as any))[0] });
 });
 
 router.get("/sitemap-data", async (_req, res) => {

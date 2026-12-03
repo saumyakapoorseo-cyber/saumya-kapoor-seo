@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { ContactActions } from "@/components/contact-actions";
 import type { PublicCategory, PublicLocation, PublicListing } from "@/lib/public-api";
+import { getProfileImage } from "@/lib/profile-images";
 
 type SearchResponse = { items: PublicListing[]; pagination: { total: number } };
 
@@ -58,7 +59,7 @@ export function HomeProfileFilters({ categories, locations }: { categories: Publ
     {items && <section className="shell filter-results" aria-live="polite">
       <div className="section-head"><div><p className="eyebrow">Matching profiles</p><h2>{total} {total === 1 ? "result" : "results"}</h2></div></div>
       {items.length ? <div className="grid profile-cards">{items.map(item => <article className="tile profile-card" key={item.slug}>
-        {item.portfolioMedia?.[0] ? <Image className="profile-card-image" src={item.portfolioMedia[0]} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>{item.displayName.slice(0, 1)}</span></div>}
+        {getProfileImage(item.slug, item.portfolioMedia) ? <Image className="profile-card-image" src={getProfileImage(item.slug, item.portfolioMedia)!} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>{item.displayName.slice(0, 1)}</span></div>}
         <p className="eyebrow">{item.categoryId?.name || "Professional"}</p><h3>{item.displayName}</h3>
         <p>{item.publicBio.slice(0, 150)}{item.publicBio.length > 150 ? "…" : ""}</p>
         <p className="muted">{[item.age ? `${item.age} years` : "", item.locationId ? `${item.locationId.city}, ${item.locationId.state}` : ""].filter(Boolean).join(" · ")}</p>
