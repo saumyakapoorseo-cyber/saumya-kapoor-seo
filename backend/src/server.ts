@@ -69,3 +69,6 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
 });
 
 export default app;
+// The backend package compiles as CommonJS. Expose the Express instance
+// directly for Vercel's CommonJS Express function loader as well.
+module.exports = app;

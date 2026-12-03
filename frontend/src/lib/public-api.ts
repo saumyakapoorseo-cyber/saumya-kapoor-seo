@@ -1,4 +1,5 @@
-const API = process.env.BACKEND_INTERNAL_URL || process.env.API_INTERNAL_URL || "http://localhost:4000";
+const deploymentOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "";
+const API = process.env.BACKEND_INTERNAL_URL || process.env.API_INTERNAL_URL || deploymentOrigin || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:4000";
 export function backendApiUrl(path: string): string {
   return new URL(path.replace(/^\/+/, ""), `${API.replace(/\/$/, "")}/`).toString();
 }
