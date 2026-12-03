@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Breadcrumbs, breadcrumbSchema, JsonLd, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { publicApi, PublicCategory } from "@/lib/public-api";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Professional Categories",
   description: "Browse reviewed professional and event profiles by active category in Bengaluru.",

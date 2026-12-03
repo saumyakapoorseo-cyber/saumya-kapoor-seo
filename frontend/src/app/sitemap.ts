@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { publicApi, PublicCategory, PublicLocation, PublicListing } from "@/lib/public-api";
 
+export const dynamic = "force-dynamic";
+
 type SitemapData = {
   categories: (Pick<PublicCategory, "slug"> & { updatedAt?: string })[];
   locations: (Pick<PublicLocation, "slug"> & { updatedAt?: string })[];
@@ -21,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/categories`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/locations`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/articles`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 },
+    { url: `${base}/gallery`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 },
+    { url: `${base}/videos`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 },
   ];
 
   if (!data) return fixed;

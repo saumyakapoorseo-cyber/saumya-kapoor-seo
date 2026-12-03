@@ -8,6 +8,7 @@ const MediaAssetSchema = new Schema({
   width: { type: Number, required: true },
   height: { type: Number, required: true },
   listingId: { type: Schema.Types.ObjectId, ref: "ProfessionalListing", default: null },
+  galleryVisible: { type: Boolean, default: false, index: true },
   uploadedBy: { type: Schema.Types.ObjectId, ref: "AdminUser", required: true },
   status: { type: String, enum: ["pending_review", "approved", "rejected"], default: "pending_review", index: true },
   reviewedBy: { type: Schema.Types.ObjectId, ref: "AdminUser", default: null },

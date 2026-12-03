@@ -12,7 +12,7 @@ import { deleteMedia, readMedia, storeMedia } from "../utils/media-storage";
 
 const router = Router();
 const maxBytes = 4 * 1024 * 1024;
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes, files: 1, fields: 2 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes, files: 1, fields: 3 } });
 const validId = (value: unknown) => typeof value === "string" && mongoose.isValidObjectId(value);
 
 router.post("/upload", requireRole("editor"), (req, res, next) => {
@@ -25,6 +25,9 @@ router.post("/upload", requireRole("editor"), (req, res, next) => {
   try {
     if (!req.file?.buffer) return res.status(400).json({ error: "Choose an image to upload" });
     const listingId = req.body?.listingId;
+    const galleryVisible = req.body?.gallery === "true";
+    if (req.body?.gallery !== undefined && req.body.gallery !== "true" && req.body.gallery !== "false") return res.status(400).json({ error: "Invalid gallery setting" });
+    if (galleryVisible && listingId) return res.status(400).json({ error: "Gallery photos cannot be linked to a profile" });
     if (listingId && !validId(listingId)) return res.status(400).json({ error: "Invalid listing ID" });
     if (listingId && !(await ProfessionalListing.exists({ _id: listingId }))) return res.status(404).json({ error: "Listing not found" });
 
@@ -38,7 +41,7 @@ router.post("/upload", requireRole("editor"), (req, res, next) => {
     const output = await image.rotate().resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true }).webp({ quality: 82, effort: 4 }).toBuffer();
     storageKey = await storeMedia(`${crypto.randomUUID()}.webp`, output);
     const dimensions = await sharp(output).metadata();
-    const asset = await MediaAsset.create({ storageKey, originalName: path.basename(req.file.originalname).slice(0, 180), mimeType: "image/webp", size: output.length, width: dimensions.width, height: dimensions.height, listingId: listingId || null, uploadedBy: res.locals.adminUser._id, status: "pending_review" });
+    const asset = await MediaAsset.create({ storageKey, originalName: path.basename(req.file.originalname).slice(0, 180), mimeType: "image/webp", size: output.length, width: dimensions.width, height: dimensions.height, listingId: listingId || null, galleryVisible, uploadedBy: res.locals.adminUser._id, status: "pending_review" });
     await audit(req, res, "media.uploaded", "media", String(asset._id), { status: asset.status, size: asset.size });
     res.status(201).json({ asset: { id: String(asset._id), url: `/api/media/${asset._id}`, status: asset.status, width: asset.width, height: asset.height } });
   } catch (error) {
@@ -50,8 +53,14 @@ router.post("/upload", requireRole("editor"), (req, res, next) => {
 
 router.get("/review", requireRole("editor"), async (req, res) => {
   const status = typeof req.query.status === "string" && ["pending_review", "approved", "rejected"].includes(req.query.status) ? req.query.status : "pending_review";
-  const items = await MediaAsset.find({ status }).populate("listingId", "displayName slug").sort({ createdAt: 1 }).limit(100).select("originalName size width height listingId status createdAt rejectionReason").lean();
+  const items = await MediaAsset.find({ status }).populate("listingId", "displayName slug").sort({ createdAt: 1 }).limit(100).select("originalName size width height listingId galleryVisible status createdAt rejectionReason").lean();
   res.json({ items: items.map((item: any) => ({ ...item, url: `/api/media/${item._id}` })) });
+});
+
+router.get("/gallery", requireRole("editor"), async (req, res) => {
+  const status = typeof req.query.status === "string" && ["pending_review", "approved", "rejected"].includes(req.query.status) ? req.query.status : "pending_review";
+  const items = await MediaAsset.find({ galleryVisible: true, status }).sort({ createdAt: -1 }).limit(100).select("originalName size width height status createdAt rejectionReason").lean();
+  res.json({ items });
 });
 
 router.get("/:id/preview", requireRole("editor"), async (req, res) => {

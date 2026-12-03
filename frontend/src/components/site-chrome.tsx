@@ -7,21 +7,26 @@ export function SiteHeader() {
     <div className="shell nav">
       <Link className="brand" href="/">SAUMYA KAPOOR</Link>
       <nav className="navlinks" aria-label="Main navigation">
-        <Link href="/locations">Locations</Link>
         <Link href="/categories">Categories</Link>
-        <Link href="/articles">Journal</Link>
+        <Link href="/videos">Videos</Link>
+        <Link href="/gallery">Gallery</Link>
+        <Link href="/articles">Blog</Link>
+        <Link href="/#contact">Contact Us</Link>
         <Link href="/#standards">Standards</Link>
       </nav>
-      <Link className="btn secondary nav-cta" href="/locations">Explore directory</Link>
+      <Link className="btn secondary nav-cta" href="/#find-profiles">Explore directory</Link>
     </div>
   </header>;
 }
 
 export function SiteFooter() {
   return <><SiteFaq /><footer className="footer"><div className="shell footer-content">
-    <span>© {new Date().getFullYear()} Saumya Kapoor · Bengaluru professional directory</span>
-    <nav aria-label="Footer navigation"><Link href="/privacy-request">Privacy request</Link><Link href="/sitemap.xml">Sitemap</Link></nav>
-    <small>Lawful, non-sexual professional and event listings. Profiles are published only after review.</small>
+    <div className="footer-main">
+      <section className="footer-brand"><Link className="brand" href="/">SAUMYA KAPOOR</Link><p>A thoughtful directory for discovering professional and event services across Bengaluru, with clear profiles and reviewed photos.</p><span className="footer-badge">Profiles reviewed before publishing</span></section>
+      <nav className="footer-links" aria-label="Explore"><h2>Explore</h2><Link href="/categories">Categories</Link><Link href="/gallery">Gallery</Link><Link href="/videos">Videos</Link><Link href="/articles">Blog</Link></nav>
+      <nav className="footer-links" aria-label="Help and information"><h2>Help &amp; information</h2><Link href="/#contact">Contact us</Link><Link href="/#standards">Our standards</Link><Link href="/privacy-request">Privacy requests</Link></nav>
+    </div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} Saumya Kapoor · Bengaluru professional directory</span><small>Lawful, non-sexual professional and event listings. Profiles are published only after review.</small></div>
   </div></footer></>;
 }
 

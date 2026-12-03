@@ -113,4 +113,18 @@ router.post("/logout", (req, res) => req.session.destroy(err => {
   res.clearCookie("sk_admin", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" }); res.json({ ok: true });
 }));
 router.get("/me", requireAdmin, (_req, res) => { const u = res.locals.adminUser; res.json({ user: safeUser(u) }); });
+
+router.post("/password/change", requireAdmin, async (req, res) => {
+  const currentPassword = String(req.body?.currentPassword || "");
+  const newPassword = String(req.body?.newPassword || "");
+  if (newPassword.length < 14 || newPassword.length > 200) return res.status(400).json({ error: "New password must be 14–200 characters" });
+  const user = await AdminUser.findById(res.locals.adminUser._id).select("+passwordHash");
+  if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) return res.status(401).json({ error: "Current password is incorrect" });
+  if (await bcrypt.compare(newPassword, user.passwordHash)) return res.status(400).json({ error: "Choose a password different from your current password" });
+  user.passwordHash = await bcrypt.hash(newPassword, 12);
+  await user.save();
+  await audit(req, res, "admin.password_changed", "admin_user", String(user._id));
+  res.json({ ok: true, message: "Password changed successfully." });
+});
+
 export default router;

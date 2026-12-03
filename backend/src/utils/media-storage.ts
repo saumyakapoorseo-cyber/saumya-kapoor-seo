@@ -3,15 +3,21 @@ import path from "node:path";
 import { del, get, put } from "@vercel/blob";
 
 const storageDir = path.resolve(process.env.MEDIA_STORAGE_DIR || "./uploads");
-const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL_OIDC_TOKEN && process.env.BLOB_STORE_ID));
+const useBlob = () => {
+  const provider = process.env.MEDIA_STORAGE_PROVIDER;
+  if (provider === "local") return false;
+  if (provider === "vercel-blob") return true;
+  if (process.env.NODE_ENV === "development") return false;
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL_OIDC_TOKEN && process.env.BLOB_STORE_ID));
+};
 
 /** Store sanitized WebP bytes in private Vercel Blob; local disk is development-only. */
-export async function storeMedia(key: string, bytes: Buffer): Promise<string> {
+export async function storeMedia(key: string, bytes: Buffer, contentType = "image/webp"): Promise<string> {
   if (useBlob()) {
     const blob = await put(key, bytes, {
       access: "private",
       addRandomSuffix: false,
-      contentType: "image/webp",
+      contentType,
       cacheControlMaxAge: 60 * 60 * 24 * 30,
     });
     return blob.pathname;

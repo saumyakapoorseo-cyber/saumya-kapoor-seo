@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Breadcrumbs, breadcrumbSchema, JsonLd, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { publicApi, PublicLocation } from "@/lib/public-api";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Bengaluru Locations",
   description: "Browse the active Bengaluru localities in the Saumya Kapoor professional directory and open profiles by area.",

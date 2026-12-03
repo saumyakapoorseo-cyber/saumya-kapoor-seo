@@ -4,8 +4,10 @@ import Link from "next/link";
 import { JsonLd, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { publicApi, PublicCategory, PublicListing, PublicLocation } from "@/lib/public-api";
 import { faqs } from "@/components/site-faq";
+import { HomeProfileFilters } from "@/components/home-profile-filters";
+import { ContactActions } from "@/components/contact-actions";
 
-export const revalidate = 180;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Bengaluru Professional Directory",
   description: "Explore reviewed professional and event profiles across Bengaluru. Browse localities, view profile galleries, and read clear listing information.",
@@ -13,14 +15,17 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [categoryData, locationData, listingData] = await Promise.all([
+  const [categoryData, locationData, listingData, articleData] = await Promise.all([
     publicApi<{ items: PublicCategory[] }>("/categories"),
     publicApi<{ items: PublicLocation[] }>("/locations"),
-    publicApi<{ items: PublicListing[] }>("/featured"),
+    publicApi<{ items: PublicListing[] }>("/featured", 30),
+    publicApi<{ items: { title: string; slug: string; excerpt: string; publishedAt: string }[] }>("/articles", 30),
   ]);
   const categories = categoryData?.items || [];
   const locations = locationData?.items || [];
   const listings = listingData?.items || [];
+  const articles = articleData?.items || [];
+  const contactPhone = process.env.NEXT_PUBLIC_CONTACT_PHONE;
   const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://saumyakapoor.com").replace(/\/$/, "");
   const structuredData = {
     "@context": "https://schema.org",
@@ -37,34 +42,36 @@ export default async function HomePage() {
     <main id="main-content">
       <section className="hero directory-hero">
         <div className="shell hero-content">
-          <p className="eyebrow">Bengaluru · Professional directory</p>
-          <h1>Find the right professional<br /><span>in your neighbourhood.</span></h1>
-          <p className="hero-copy">Browse reviewed profiles for professional and event services across Bengaluru. See clear details, approved photos, and the locality each profile serves.</p>
-          <div className="actions">
-            <Link className="btn" href="/locations">Browse Bengaluru locations</Link>
-            <Link className="btn secondary" href="/categories">Explore categories</Link>
+          <div className="hero-copy-column">
+            <p className="eyebrow">Bengaluru · Professional directory</p>
+            <h1>Good people.<br /><span>Good work.</span></h1>
+            <p className="hero-copy">Find a professional who fits your plans. Explore thoughtful profiles, real details, and reviewed photos—all in one place.</p>
+            <div className="actions">
+              <Link className="btn" href="#find-profiles">Explore profiles <span aria-hidden="true">→</span></Link>
+              <Link className="btn secondary" href="/categories">Browse categories</Link>
+            </div>
+            <div className="hero-note"><span aria-hidden="true">✦</span> People-first profiles · Photos reviewed before publishing</div>
           </div>
-          <div className="hero-note"><span aria-hidden="true">✦</span> Consent-led listings · Human photo review · Privacy request support</div>
+          <div className="hero-art" aria-hidden="true">
+            <div className="hero-orb hero-orb-one" /><div className="hero-orb hero-orb-two" />
+            <div className="hero-art-card hero-art-main"><span className="hero-art-spark">✦</span><small>MADE FOR DISCOVERY</small><strong>Find your<br />next favourite.</strong><span className="hero-art-line" /></div>
+            <div className="hero-art-card hero-art-note"><span className="hero-note-icon">✓</span><span><strong>Thoughtfully reviewed</strong><small>Clear details. More confidence.</small></span></div>
+            <div className="hero-art-caption">A better way to discover local talent</div>
+          </div>
         </div>
       </section>
 
-      <section className="section shell" id="locations">
-        <div className="section-head"><div><p className="eyebrow">Find a nearby profile</p><h2>Browse Bengaluru by locality</h2></div><Link className="text-link" href="/locations">All locations <span aria-hidden="true">→</span></Link></div>
-        {locations.length ? <div className="location-grid">
-          {locations.slice(0, 20).map(location => <Link className="location-card" key={location.slug} href={`/location/${location.slug}`}>
-            <span className="location-pin" aria-hidden="true">⌖</span><span><strong>{location.city}</strong><small>{location.state}, {location.country}</small></span><span className="location-arrow" aria-hidden="true">↗</span>
-          </Link>)}
-        </div> : <p className="empty-state">Locality listings will appear here when the directory is available.</p>}
-      </section>
+      <HomeProfileFilters categories={categories} locations={locations} />
 
       {listings.length > 0 && <section className="section shell section-soft">
         <div className="section-head"><div><p className="eyebrow">Reviewed and approved</p><h2>Featured profiles</h2></div><Link className="text-link" href="/categories">Browse all categories <span aria-hidden="true">→</span></Link></div>
         <div className="grid profile-cards">
           {listings.map(item => <article className="tile profile-card" key={item.slug}>
-            {item.portfolioMedia?.[0] ? <Image className="profile-card-image" src={item.portfolioMedia[0]} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" /> : <div className="profile-card-placeholder" aria-hidden="true"><span>SK</span></div>}
+            {item.portfolioMedia?.[0] ? <Image className="profile-card-image" src={item.portfolioMedia[0]} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>SK</span></div>}
             <p className="eyebrow">{item.categoryId?.name || "Professional"}</p><h3>{item.displayName}</h3>
             <p>{item.publicBio.slice(0, 160)}{item.publicBio.length > 160 ? "…" : ""}</p>
-            <p className="muted">{item.locationId ? `${item.locationId.city}, ${item.locationId.state}` : "Bengaluru"}</p>
+            <p className="muted">{[item.age ? `${item.age} years` : "", item.locationId ? `${item.locationId.city}, ${item.locationId.state}` : "Bengaluru"].filter(Boolean).join(" · ")}</p>
+            <ContactActions phone={item.publicPhone} />
             <Link className="profile-link" href={`/profiles/${item.slug}`}>View profile <span aria-hidden="true">→</span></Link>
           </article>)}
         </div>
@@ -75,12 +82,20 @@ export default async function HomePage() {
         <div className="grid category-grid">{categories.slice(0, 6).map(item => <Link className="tile category-card" key={item.slug} href={`/category/${item.slug}`}><span className="eyebrow">Directory category</span><h3>{item.name}</h3><p>{item.description || "Browse reviewed professional profiles in this category."}</p><span className="profile-link">Explore profiles <span aria-hidden="true">→</span></span></Link>)}</div>
       </section>}
 
+      {articles.length > 0 && <section className="section shell home-journal" aria-labelledby="home-journal-heading">
+        <div className="section-head"><div><p className="eyebrow">Ideas and updates</p><h2 id="home-journal-heading">From the journal</h2></div><Link className="text-link" href="/articles">All articles <span aria-hidden="true">→</span></Link></div>
+        <div className="grid home-journal-grid">{articles.slice(0, 3).map(article => <article className="tile home-journal-card" key={article.slug}>
+          <time className="muted" dateTime={article.publishedAt}>{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(article.publishedAt))}</time>
+          <h3>{article.title}</h3><p>{article.excerpt}</p><Link className="profile-link" href={`/articles/${article.slug}`}>Read article <span aria-hidden="true">→</span></Link>
+        </article>)}</div>
+      </section>}
+
       <section className="section shell home-guide">
         <div className="section-head"><div><p className="eyebrow">Browse with confidence</p><h2>Find a profile with the details that matter</h2></div></div>
         <p className="page-intro">Start with the service you need or the part of Bengaluru that works for you. Each profile brings the key details together so you can decide what to explore next.</p>
         <div className="grid">
           <article className="tile"><h3>Choose a service</h3><p>Explore professional and event service categories, then compare approved profiles in the area you have in mind.</p><Link className="profile-link" href="/categories">Browse categories <span aria-hidden="true">→</span></Link></article>
-          <article className="tile"><h3>Start with a locality</h3><p>Browse Bengaluru localities to find listings near a neighbourhood that suits your plans.</p><Link className="profile-link" href="/locations">Browse locations <span aria-hidden="true">→</span></Link></article>
+          <article className="tile"><h3>Filter your search</h3><p>Choose an age range, city, and professional category to narrow the directory to profiles that fit your needs.</p><Link className="profile-link" href="#find-profiles">Find a professional <span aria-hidden="true">→</span></Link></article>
           <article className="tile"><h3>Review profile details</h3><p>Read the public information and view approved portfolio photos. Use the report or privacy channels if something needs attention.</p><Link className="profile-link" href="/privacy-request">Privacy support <span aria-hidden="true">→</span></Link></article>
         </div>
       </section>
@@ -91,13 +106,18 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="section shell home-contact" id="contact" aria-labelledby="home-contact-heading">
+        <div><p className="eyebrow">We’re here to help</p><h2 id="home-contact-heading">Contact us</h2><p>For questions about a professional listing, use the contact buttons shown on that profile. For privacy, correction, or removal requests, contact our review team.</p></div>
+        <div className="home-contact-actions"><Link className="btn secondary" href="#find-profiles">Find a professional</Link><Link className="btn" href="/privacy-request">Contact the review team</Link>{contactPhone && <ContactActions phone={contactPhone} />}</div>
+      </section>
+
     </main>
     <section className="home-cta" aria-labelledby="home-cta-heading">
       <div className="shell home-cta-content">
         <p className="eyebrow">Your next step</p>
         <h2 id="home-cta-heading">Explore Bengaluru’s professional directory</h2>
         <p>Browse reviewed profiles by service or locality, with clear information and approved photos.</p>
-        <div className="actions"><Link className="btn" href="/categories">Explore categories</Link><Link className="btn secondary" href="/locations">Browse locations</Link></div>
+        <div className="actions"><Link className="btn" href="#find-profiles">Find a professional</Link><Link className="btn secondary" href="/articles">Read the journal</Link></div>
       </div>
     </section>
     <SiteFooter />

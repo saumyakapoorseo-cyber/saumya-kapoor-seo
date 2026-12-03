@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, breadcrumbSchema, JsonLd, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { backendApiUrl } from "@/lib/public-api";
 
-const API = (process.env.API_INTERNAL_URL || "http://localhost:4000").replace(/\/$/, "") + "/api";
+export const dynamic = "force-dynamic";
 type Article = { title: string; slug: string; excerpt: string; body: string; publishedAt: string; updatedAt: string };
 
 async function getArticle(slug: string): Promise<Article | null> {
   try {
-    const response = await fetch(`${API}/public/articles/${encodeURIComponent(slug)}`, { next: { revalidate: 180 } });
+    const response = await fetch(backendApiUrl(`/api/public/articles/${encodeURIComponent(slug)}`), { next: { revalidate: 180 } });
     if (!response.ok) return null;
     return (await response.json()).item as Article;
   } catch { return null; }

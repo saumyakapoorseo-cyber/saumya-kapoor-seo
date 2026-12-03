@@ -19,6 +19,8 @@ import listingRoutes from "./routes/listings";
 import taxonomyRoutes from "./routes/taxonomy";
 import { requireAdmin } from "./middleware/requireAdmin";
 import articleRoutes from "./routes/articles";
+import videoRoutes from "./routes/videos";
+import reviewRoutes from "./routes/reviews";
 import caseRoutes from "./routes/cases";
 import { Article } from "./models/Article";
 import { ProfessionalListing } from "./models/ProfessionalListing";
@@ -131,6 +133,8 @@ app.use("/api/admin/media", rateLimit({ windowMs: 3600000, limit: 30, standardHe
 app.use("/api/media", mediaDeliveryRouter);
 app.use("/api/admin/listings", listingRoutes);
 app.use("/api/admin/articles", articleRoutes);
+app.use("/api/admin/videos", videoRoutes);
+app.use("/api/admin/reviews", reviewRoutes);
 app.use("/api/moderation/cases", rateLimit({ windowMs: 3600000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }), caseRoutes);
 app.use("/api/privacy/requests", privacyRoutes);
 app.use("/api", taxonomyRoutes);

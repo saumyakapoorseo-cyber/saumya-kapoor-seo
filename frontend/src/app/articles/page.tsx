@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, breadcrumbSchema, JsonLd, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { backendApiUrl } from "@/lib/public-api";
 
-export const revalidate = 180;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Journal and Resources",
   description: "Read practical resources and updates about the Bengaluru professional directory and its listing standards.",
   alternates: { canonical: "/articles" },
 };
 
-const API = (process.env.API_INTERNAL_URL || "http://localhost:4000").replace(/\/$/, "") + "/api";
 type ArticleSummary = { title: string; slug: string; excerpt: string; publishedAt: string; updatedAt: string };
 
 async function getArticles(): Promise<ArticleSummary[]> {
   try {
-    const response = await fetch(`${API}/public/articles`, { next: { revalidate: 180 } });
+    const response = await fetch(backendApiUrl("/api/public/articles"), { next: { revalidate: 180 } });
     return response.ok ? ((await response.json()).items as ArticleSummary[]) : [];
   } catch { return []; }
 }
