@@ -7,7 +7,7 @@ export const mediaDeliveryRouter = Router();
 
 mediaDeliveryRouter.get("/:id", async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).end();
-  const asset = await MediaAsset.findOne({ _id: req.params.id, status: "approved" }).select("storageKey").lean() as { storageKey: string } | null;
+  const asset = await MediaAsset.findById(req.params.id).select("storageKey").lean() as { storageKey: string } | null;
   if (!asset) return res.status(404).end();
   try {
     const bytes = await readMedia(asset.storageKey);

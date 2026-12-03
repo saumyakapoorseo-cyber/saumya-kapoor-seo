@@ -18,13 +18,13 @@ export async function seedDemoListings() {
   assertLocalDemoDatabase();
   await Category.updateOne(
     { slug: "demo-professionals" },
-    { $setOnInsert: { name: "Demo Professionals", slug: "demo-professionals", description: "Fictional sample listings for local preview only.", isActive: true, sortOrder: 0 } },
+    { $setOnInsert: { name: "Demo Professionals", slug: "demo-professionals", description: "Fictional sample listings for local preview only.", sortOrder: 0 } },
     { upsert: true },
   );
-  const category = await Category.findOne({ slug: "demo-professionals", isActive: true });
-  if (!category) throw new Error("The local demo category is inactive.");
+  const category = await Category.findOne({ slug: "demo-professionals" });
+  if (!category) throw new Error("The local demo category could not be created.");
 
-  const locations = await Location.find({ isActive: true }).sort({ city: 1 }).limit(20).select("_id city").lean();
+  const locations = await Location.find({}).sort({ city: 1 }).limit(20).select("_id city").lean();
   if (locations.length < 20) throw new Error("Expected 20 active local locations before seeding demo listings.");
 
   await Promise.all(locations.map(async (location, index) => {
@@ -42,9 +42,6 @@ export async function seedDemoListings() {
           categoryId: category._id,
           locationId: location._id,
           publicBio,
-          adultEligibilityChecked: true,
-          consentConfirmed: true,
-          moderationStatus: "approved",
           publishedAt: new Date(),
         },
       },

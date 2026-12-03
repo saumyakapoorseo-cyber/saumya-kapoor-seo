@@ -8,9 +8,8 @@ const VideoSchema = new Schema({
   storageKey: { type: String, default: "" },
   mimeType: { type: String, enum: ["video/mp4", "video/webm", "video/quicktime", "video/ogg"], default: "" },
   size: { type: Number, default: 0 },
-  status: { type: String, enum: ["draft", "published", "archived"], default: "draft", index: true },
-  publishedAt: { type: Date, default: null },
+  publishedAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 
-VideoSchema.index({ status: 1, publishedAt: -1 });
+VideoSchema.index({ publishedAt: -1 });
 export const Video = models.Video || model("Video", VideoSchema);

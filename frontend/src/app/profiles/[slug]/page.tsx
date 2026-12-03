@@ -61,16 +61,16 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
     <JsonLd data={structuredData} /><JsonLd data={breadcrumbSchema(crumbs)} /><SiteHeader />
     <main id="main-content" className="shell public-page profile-page">
       <Breadcrumbs items={crumbs} />
-      <p className="eyebrow">Reviewed professional profile</p>
+      <p className="eyebrow">Professional profile</p>
       <h1>{item.displayName}</h1>
       <p className="profile-meta">{item.categoryId?.name || "Professional"}{item.locationId ? <> <span aria-hidden="true">·</span> <Link href={`/location/${item.locationId.slug}`}>{item.locationId.city}, {item.locationId.state}</Link></> : null}</p>
       <ContactActions phone={item.publicPhone} />
       <section className="profile-information" aria-label={`${item.displayName} photos and profile information`}>
         <div className="profile-photo-panel">
-          <p className="eyebrow">Approved portfolio</p><h2>Photos of {item.displayName}</h2>
-          {imagePaths.length > 0 ? <div className="profile-gallery" aria-label={`${item.displayName} approved portfolio images`}>
+          <p className="eyebrow">Profile photos</p><h2>Photos of {item.displayName}</h2>
+          {imagePaths.length > 0 ? <div className="profile-gallery" aria-label={`${item.displayName} portfolio images`}>
             {imagePaths.map((src, index) => <Image key={`${src}-${index}`} src={src} alt={`${item.displayName} portfolio image ${index + 1}`} width={1200} height={900} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 34vw" unoptimized priority={index === 0} />)}
-          </div> : <div className="profile-gallery-empty">Photos will appear here when approved.</div>}
+          </div> : <div className="profile-gallery-empty">No photos are listed for this profile.</div>}
         </div>
         <div className="profile-details-column">
           <div className="tile profile-facts">
@@ -93,10 +93,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
             {item.Outcall && <div><dt>Outcall</dt><dd>{item.Outcall}</dd></div>}
             {item.categoryId && <div><dt>Professional category</dt><dd><Link href={`/category/${item.categoryId.slug}`}>{item.categoryId.name}</Link></dd></div>}
             {item.locationId && <><div><dt>City</dt><dd><Link href={`/location/${item.locationId.slug}`}>{item.locationId.city}</Link></dd></div><div><dt>Country</dt><dd>{item.locationId.country}</dd></div></>}
-            <div><dt>Directory status</dt><dd><span className="profile-approved">Reviewed and approved</span></dd></div>
             </dl>
           </div>
-          {item.categoryId && <div className="tile profile-service-card"><p className="eyebrow">Professional services</p><h2>{item.categoryId.name}</h2><p>Explore other reviewed professionals in this category.</p><Link className="profile-link" href={`/category/${item.categoryId.slug}`}>Browse category <span aria-hidden="true">→</span></Link></div>}
+          {item.categoryId && <div className="tile profile-service-card"><p className="eyebrow">Professional services</p><h2>{item.categoryId.name}</h2><p>Explore other profiles in this category.</p><Link className="profile-link" href={`/category/${item.categoryId.slug}`}>Browse category <span aria-hidden="true">→</span></Link></div>}
         </div>
       </section>
       <section className="tile profile-bio"><p className="eyebrow">About this professional</p><h2>About {item.displayName}</h2><p>{item.publicBio}</p></section>

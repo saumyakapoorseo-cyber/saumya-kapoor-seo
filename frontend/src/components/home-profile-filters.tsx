@@ -46,7 +46,7 @@ export function HomeProfileFilters({ categories, locations }: { categories: Publ
 
   return <>
     <section className="home-filter-section shell" id="find-profiles" aria-labelledby="home-filter-title">
-      <div className="home-filter-heading"><p className="eyebrow">A better way to browse</p><h2 id="home-filter-title">Find a professional that fits</h2><p>Filter reviewed profiles by age, city, and category.</p></div>
+      <div className="home-filter-heading"><p className="eyebrow">A better way to browse</p><h2 id="home-filter-title">Find a professional that fits</h2><p>Filter profiles by age, city, and category.</p></div>
       <form className="home-filter-form" onSubmit={search}>
         <label>Age range<select name="age"><option value="">Any age</option><option value="18-24">18–24</option><option value="25-34">25–34</option><option value="35-44">35–44</option><option value="45-100">45+</option></select></label>
         <label>City<select name="city"><option value="">All cities</option>{locations.map(location => <option key={location.slug} value={location.slug}>{location.city}, {location.state}</option>)}</select></label>

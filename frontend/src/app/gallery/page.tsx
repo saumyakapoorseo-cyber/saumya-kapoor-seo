@@ -5,7 +5,7 @@ import { SiteFooter, SiteHeader, Breadcrumbs } from "@/components/site-chrome";
 import { publicApi } from "@/lib/public-api";
 
 export const revalidate = 30;
-export const metadata: Metadata = { title: "Gallery", description: "Photos curated and approved for the Saumya Kapoor directory.", alternates: { canonical: "/gallery" } };
+export const metadata: Metadata = { title: "Gallery", description: "Photos from the Saumya Kapoor directory.", alternates: { canonical: "/gallery" } };
 type GalleryResult = { items: { id: string; originalName: string; createdAt: string; url: string }[]; pagination: { page: number; pages: number; total: number } };
 
 export default async function GalleryPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
@@ -17,11 +17,11 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
   return <><SiteHeader /><main id="main-content" className="shell section public-gallery-page">
     <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Gallery", href: "/gallery" }]} />
     <p className="eyebrow">Curated photos</p><h1>Gallery</h1>
-    <p className="page-intro">Photos uploaded to the site gallery and approved by our review team.</p>
+    <p className="page-intro">Photos shared in the site gallery.</p>
     {items.length ? <div className="public-gallery-grid">{items.map(item => <figure className="tile public-gallery-card" key={item.id}>
-      <Image src={item.url} alt={item.originalName || "Approved gallery photo"} width={800} height={600} unoptimized />
+      <Image src={item.url} alt={item.originalName || "Gallery photo"} width={800} height={600} unoptimized />
       <figcaption>{item.originalName}</figcaption>
-    </figure>)}</div> : <p className="empty-state">There are no published gallery photos yet.</p>}
+    </figure>)}</div> : <p className="empty-state">There are no gallery photos yet.</p>}
     {pages > 1 && <nav className="pagination" aria-label="Gallery pages">
       {page > 1 && <Link className="btn secondary" href={`/gallery?page=${page - 1}`}>Previous</Link>}
       <span>Page {page} of {pages}</span>

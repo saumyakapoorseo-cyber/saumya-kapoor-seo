@@ -32,7 +32,7 @@ export function seedDefaultLocations(): Promise<void> {
       try {
         await Location.updateOne(
           { slug },
-          { $setOnInsert: { city, slug, state: "Karnataka", country: "India", isActive: true } },
+          { $setOnInsert: { city, slug, state: "Karnataka", country: "India" } },
           { upsert: true },
         );
       } catch (error) {

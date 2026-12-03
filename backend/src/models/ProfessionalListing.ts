@@ -22,14 +22,7 @@ const ProfessionalListingSchema = new Schema({
   Duration: { type: String, trim: true, maxlength: 40, default: "" },
   Incall: { type: String, trim: true, maxlength: 40, default: "" },
   Outcall: { type: String, trim: true, maxlength: 40, default: "" },
-  adultEligibilityChecked: { type: Boolean, default: false },
-  consentConfirmed: { type: Boolean, default: false },
-  moderationStatus: {
-    type: String,
-    enum: ["draft", "pending_review", "approved", "rejected", "suspended"],
-    default: "draft"
-  },
-  publishedAt: { type: Date, default: null }
+  publishedAt: { type: Date, default: Date.now }
 }, { timestamps: true });
 
 export const ProfessionalListing =

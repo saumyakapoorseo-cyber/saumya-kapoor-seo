@@ -19,7 +19,7 @@ async function main() {
     for (const [index, category] of requestedCategories.entries()) {
       await Category.updateOne(
         { slug: category.slug },
-        { $set: { ...category, description: "", isActive: true, sortOrder: 10 + index } },
+        { $set: { ...category, description: "", sortOrder: 10 + index } },
         { upsert: true },
       );
       console.log(`Available: ${category.name}`);

@@ -23,11 +23,11 @@ export function SiteHeader() {
 export function SiteFooter() {
   return <><SiteFaq /><footer className="footer"><div className="shell footer-content">
     <div className="footer-main">
-      <section className="footer-brand"><Link className="brand" href="/">SAUMYA KAPOOR</Link><p>A directory for discovering adult companion and model profiles across Bengaluru, with clear details and approved photos.</p><span className="footer-badge">Adult eligibility and consent required</span></section>
+      <section className="footer-brand"><Link className="brand" href="/">SAUMYA KAPOOR</Link><p>A directory for discovering professional profiles across Bengaluru, with clear details and photos.</p></section>
       <nav className="footer-links" aria-label="Explore"><h2>Explore</h2><Link href="/categories">Categories</Link><Link href="/gallery">Gallery</Link><Link href="/videos">Videos</Link><Link href="/articles">Blog</Link></nav>
       <nav className="footer-links" aria-label="Help and information"><h2>Help &amp; information</h2><Link href="/#contact">Contact us</Link><Link href="/#standards">Our standards</Link><Link href="/privacy-request">Privacy requests</Link></nav>
     </div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} Saumya Kapoor · Bengaluru companion directory</span><small>For adults. Profiles require adult eligibility and consent.</small></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} Saumya Kapoor · Bengaluru directory</span><small>Directory information is provided for reference.</small></div>
   </div></footer></>;
 }
 

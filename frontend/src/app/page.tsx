@@ -11,7 +11,7 @@ import { getProfileImage } from "@/lib/profile-images";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Bengaluru Professional Directory",
-  description: "Explore adult companion and model profiles across Bengaluru. Browse localities, view approved photos, and compare clear profile details.",
+  description: "Explore professional profiles across Bengaluru. Browse localities, view profile photos, and compare clear details.",
   alternates: { canonical: "/" },
 };
 
@@ -46,17 +46,17 @@ export default async function HomePage() {
           <div className="hero-copy-column">
             <p className="eyebrow">Bengaluru · Companion directory</p>
             <h1>Good people.<br /><span>Good work.</span></h1>
-            <p className="hero-copy">Find a professional who fits your plans. Explore thoughtful profiles, real details, and reviewed photos—all in one place.</p>
+            <p className="hero-copy">Find a professional who fits your plans. Explore profiles, clear details, and photos—all in one place.</p>
             <div className="actions">
               <Link className="btn" href="#find-profiles">Explore profiles <span aria-hidden="true">→</span></Link>
               <Link className="btn secondary" href="/categories">Browse categories</Link>
             </div>
-            <div className="hero-note"><span aria-hidden="true">✦</span> People-first profiles · Photos reviewed before publishing</div>
+            <div className="hero-note"><span aria-hidden="true">✦</span> People-first profiles · Clear details in one place</div>
           </div>
           <div className="hero-art" aria-hidden="true">
             <div className="hero-orb hero-orb-one" /><div className="hero-orb hero-orb-two" />
             <div className="hero-art-card hero-art-main"><span className="hero-art-spark">✦</span><small>MADE FOR DISCOVERY</small><strong>Find your<br />next favourite.</strong><span className="hero-art-line" /></div>
-            <div className="hero-art-card hero-art-note"><span className="hero-note-icon">✓</span><span><strong>Thoughtfully reviewed</strong><small>Clear details. More confidence.</small></span></div>
+            <div className="hero-art-card hero-art-note"><span className="hero-note-icon">✓</span><span><strong>Thoughtfully presented</strong><small>Clear details. Easier browsing.</small></span></div>
             <div className="hero-art-caption">A better way to discover local talent</div>
           </div>
         </div>
@@ -65,7 +65,7 @@ export default async function HomePage() {
       <HomeProfileFilters categories={categories} locations={locations} />
 
       {listings.length > 0 && <section className="section shell section-soft">
-        <div className="section-head"><div><p className="eyebrow">Reviewed and approved</p><h2>Browse profiles</h2></div><Link className="text-link" href="/categories">Browse all categories <span aria-hidden="true">→</span></Link></div>
+        <div className="section-head"><div><p className="eyebrow">Directory</p><h2>Browse profiles</h2></div><Link className="text-link" href="/categories">Browse all categories <span aria-hidden="true">→</span></Link></div>
         <div className="grid profile-cards">
           {listings.map(item => <article className="tile profile-card" key={item.slug}>
             {getProfileImage(item.slug, item.portfolioMedia) ? <Image className="profile-card-image" src={getProfileImage(item.slug, item.portfolioMedia)!} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>SK</span></div>}
@@ -82,12 +82,12 @@ export default async function HomePage() {
         <div className="home-companions-intro">
           <p className="eyebrow">Saumya Kapoor · Bangalore</p>
           <h2 id="home-companions-heading">Why choose Saumya Kapoor?</h2>
-          <p>Discover companion and model profiles across Bangalore with clear details, approved photos, and direct contact options. Take your time, choose the profile that feels right for you, and agree on plans respectfully.</p>
+          <p>Discover professional profiles across Bengaluru with clear details, photos, and contact options. Take your time, compare the information, and contact people respectfully.</p>
           <p>Profiles are checked for adult eligibility and consent before publication. Contact a listing by call or WhatsApp where available; conversations happen directly between you and the listed companion.</p>
         </div>
 
         <div className="home-companion-values">
-          <article><span>✓</span><div><h3>Reviewed profiles</h3><p>Adult eligibility and consent are required before a profile is published.</p></div></article>
+            <article><span>✓</span><div><h3>Clear profile details</h3><p>Compare descriptions, categories, locations, and contact details in one place.</p></div></article>
           <article><span>◈</span><div><h3>Privacy minded</h3><p>Browse privately and share only the information needed when making contact.</p></div></article>
           <article><span>✦</span><div><h3>A diverse selection</h3><p>Explore different styles, personalities, and local profiles around Bangalore.</p></div></article>
           <article><span>♡</span><div><h3>Respect comes first</h3><p>Clear communication and respect for personal boundaries matter.</p></div></article>
@@ -105,7 +105,7 @@ export default async function HomePage() {
           </article>
           <article className="tile">
             <p className="eyebrow">Models and companions</p><h3>VIP profiles from Bangalore</h3>
-            <p>Browse a varied selection of model and companion profiles across the city, with approved photos and direct contact details where available.</p>
+            <p>Browse professional profiles across the city, with photos and direct contact details where available.</p>
             <details><summary>Read more</summary><p>Filter by age, locality, and category to find profiles that match your preferences, then open a profile for more information.</p></details>
             <Link className="profile-link" href="/categories">Explore categories <span aria-hidden="true">→</span></Link>
           </article>
@@ -114,7 +114,7 @@ export default async function HomePage() {
 
       {categories.length > 0 && <section className="section shell" id="categories">
         <div className="section-head"><div><p className="eyebrow">Explore by service</p><h2>Professional categories</h2></div><Link className="text-link" href="/categories">All categories <span aria-hidden="true">→</span></Link></div>
-        <div className="grid category-grid">{categories.map(item => <Link className="tile category-card" key={item.slug} href={`/category/${item.slug}`}><span className="eyebrow">Directory category</span><h3>{item.name}</h3><p>{item.description || "Browse reviewed professional profiles in this category."}</p><span className="profile-link">Explore profiles <span aria-hidden="true">→</span></span></Link>)}</div>
+        <div className="grid category-grid">{categories.map(item => <Link className="tile category-card" key={item.slug} href={`/category/${item.slug}`}><span className="eyebrow">Directory category</span><h3>{item.name}</h3><p>{item.description || "Browse professional profiles in this category."}</p><span className="profile-link">Explore profiles <span aria-hidden="true">→</span></span></Link>)}</div>
       </section>}
 
       {articles.length > 0 && <section className="section shell home-journal" aria-labelledby="home-journal-heading">
@@ -129,15 +129,15 @@ export default async function HomePage() {
         <div className="section-head"><div><p className="eyebrow">Browse with confidence</p><h2>Find a profile with the details that matter</h2></div></div>
         <p className="page-intro">Start with the service you need or the part of Bengaluru that works for you. Each profile brings the key details together so you can decide what to explore next.</p>
         <div className="grid">
-          <article className="tile"><h3>Choose a category</h3><p>Explore companion and model categories, then compare approved profiles in the area you have in mind.</p><Link className="profile-link" href="/categories">Browse categories <span aria-hidden="true">→</span></Link></article>
+          <article className="tile"><h3>Choose a category</h3><p>Explore directory categories, then compare profiles in the area you have in mind.</p><Link className="profile-link" href="/categories">Browse categories <span aria-hidden="true">→</span></Link></article>
           <article className="tile"><h3>Filter your search</h3><p>Choose an age range, city, and professional category to narrow the directory to profiles that fit your needs.</p><Link className="profile-link" href="#find-profiles">Find a professional <span aria-hidden="true">→</span></Link></article>
-          <article className="tile"><h3>Review profile details</h3><p>Read the public information and view approved portfolio photos. Use the report or privacy channels if something needs attention.</p><Link className="profile-link" href="/privacy-request">Privacy support <span aria-hidden="true">→</span></Link></article>
+          <article className="tile"><h3>Review profile details</h3><p>Read the public information and view profile photos. Use the report or privacy channels if something needs attention.</p><Link className="profile-link" href="/privacy-request">Privacy support <span aria-hidden="true">→</span></Link></article>
         </div>
       </section>
 
       <section className="standards-band" id="standards">
         <div className="shell standards-layout"><div><p className="eyebrow">Our standards</p><h2>Clear profiles.<br />Respectful listings.</h2><p>Profiles require adult eligibility and explicit consent. We prioritize privacy, respectful communication, and clear listing details.</p><Link className="btn secondary" href="/privacy-request">Privacy and removal requests</Link></div>
-          <div className="standards-list"><article><span>01</span><div><h3>Consent before publishing</h3><p>Listing eligibility and consent are required before a profile can be approved.</p></div></article><article><span>02</span><div><h3>Approved profile photos</h3><p>Only approved photos are displayed on public profiles.</p></div></article><article><span>03</span><div><h3>Report and privacy channels</h3><p>Every profile has a reporting option, and privacy requests can be submitted through the privacy centre.</p></div></article></div>
+          <div className="standards-list"><article><span>01</span><div><h3>Clear information</h3><p>Profiles organize details by category and locality so visitors can compare information.</p></div></article><article><span>02</span><div><h3>Profile photos</h3><p>Photos associated with a profile are displayed on the profile and directory pages.</p></div></article><article><span>03</span><div><h3>Report and privacy channels</h3><p>Every profile has a reporting option, and privacy requests can be submitted through the privacy centre.</p></div></article></div>
         </div>
       </section>
 
@@ -151,7 +151,7 @@ export default async function HomePage() {
       <div className="shell home-cta-content">
         <p className="eyebrow">Your next step</p>
         <h2 id="home-cta-heading">Explore Bengaluru’s companion directory</h2>
-        <p>Browse reviewed profiles by service or locality, with clear information and approved photos.</p>
+        <p>Browse profiles by service or locality, with clear information and photos.</p>
         <div className="actions"><Link className="btn" href="#find-profiles">Find a professional</Link><Link className="btn secondary" href="/articles">Read the journal</Link></div>
       </div>
     </section>

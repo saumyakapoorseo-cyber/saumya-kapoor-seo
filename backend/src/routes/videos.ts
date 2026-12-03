@@ -7,7 +7,7 @@ export const videoDeliveryRouter = Router();
 
 videoDeliveryRouter.get("/:id/file", async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).end();
-  const item = await Video.findOne({ _id: req.params.id, source: "upload", status: "published" })
+  const item = await Video.findOne({ _id: req.params.id, source: "upload" })
     .select("storageKey mimeType size").lean() as { storageKey: string; mimeType: string; size: number } | null;
   if (!item) return res.status(404).end();
   const bytes = await readMedia(item.storageKey);

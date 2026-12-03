@@ -20,7 +20,7 @@ export default function ReviewSection({ slug, items, average, count }: { slug: s
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not submit review");
-      setNotice(data.message || "Thanks. Your review is pending approval.");
+      setNotice(data.message || "Thanks. Your review has been posted.");
       setRating(0); setReviewerName(""); setReviewText("");
     } catch (error) { setNotice(error instanceof Error ? error.message : "Could not submit review"); }
     finally { setBusy(false); }
@@ -36,7 +36,7 @@ export default function ReviewSection({ slug, items, average, count }: { slug: s
       <div className="review-item-heading"><strong>{review.reviewerName || "Guest"}</strong><span className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span></div>
       <time className="muted" dateTime={review.createdAt}>{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(review.createdAt))}</time>
       <p>{review.reviewText}</p>
-    </article>) : <p className="empty-state">No approved reviews yet. Be the first to share feedback.</p>}</div>
+    </article>) : <p className="empty-state">No reviews yet. Be the first to share feedback.</p>}</div>
     <form className="review-form" onSubmit={submit}>
       <h3>Write a review</h3>
       <p className="muted" id="review-guidance">Share respectful, factual feedback about professional work. Reviews are checked before they appear.</p>

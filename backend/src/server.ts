@@ -19,7 +19,6 @@ app.use(express.json({ limit: "1mb" }));
 
 // Liveness remains available even while MongoDB is connecting or misconfigured.
 app.get("/api/health", (_req, res) => res.json({ ok: true, service: "saumya-kapoor-api" }));
-app.use(/^\/api\/(?:admin|auth|moderation\/cases)(?:\/|$)/, (_req, res) => res.status(404).json({ error: "Not found" }));
 
 let initialization: Promise<void> | null = null;
 app.use(async (_req, res, next) => {
@@ -51,17 +50,17 @@ app.use("/api/media", mediaDeliveryRouter);
 app.use("/api/videos", videoDeliveryRouter);
 
 app.get("/api/public/articles", async (_req, res) => {
-  const items = await Article.find({ status: "published", publishedAt: { $lte: new Date() } })
-    .select("title slug excerpt publishedAt updatedAt").sort({ publishedAt: -1 }).limit(30).lean();
+  const items = await Article.find({})
+    .select("title slug excerpt publishedAt updatedAt createdAt").sort({ publishedAt: -1, createdAt: -1 }).limit(30).lean();
   res.set("Cache-Control", "public, max-age=60, s-maxage=300");
-  res.json({ items });
+  res.json({ items: items.map(item => ({ ...item, publishedAt: item.publishedAt || item.createdAt })) });
 });
 app.get("/api/public/articles/:slug", async (req, res) => {
-  const item = await Article.findOne({ slug: req.params.slug, status: "published", publishedAt: { $lte: new Date() } })
-    .select("title slug excerpt body publishedAt updatedAt").lean();
+  const item: any = await Article.findOne({ slug: req.params.slug })
+    .select("title slug excerpt body publishedAt updatedAt createdAt").lean();
   if (!item) return res.status(404).json({ error: "Article not found" });
   res.set("Cache-Control", "public, max-age=60, s-maxage=300");
-  res.json({ item });
+  res.json({ item: { ...item, publishedAt: item.publishedAt || item.createdAt } });
 });
 
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

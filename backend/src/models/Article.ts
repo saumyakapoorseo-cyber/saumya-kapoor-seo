@@ -5,9 +5,8 @@ const ArticleSchema = new Schema({
   slug: { type: String, required: true, unique: true, lowercase: true },
   excerpt: { type: String, default: "", maxlength: 320 },
   body: { type: String, required: true, maxlength: 30000 },
-  status: { type: String, enum: ["draft", "published", "archived"], default: "draft", index: true },
-  publishedAt: { type: Date, default: null },
+  publishedAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 
-ArticleSchema.index({ status: 1, publishedAt: -1 });
+ArticleSchema.index({ publishedAt: -1 });
 export const Article = models.Article || model("Article", ArticleSchema);

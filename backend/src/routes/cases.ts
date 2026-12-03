@@ -10,7 +10,7 @@ router.post("/", async (req, res) => {
   const kind = req.body?.kind;
   const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
   const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
-  if (!mongoose.isValidObjectId(listingId) || !( ["report", "appeal", "takedown"] as string[]).includes(kind) || reason.length < 10 || reason.length > 2000 || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+  if (!mongoose.isValidObjectId(listingId) || !( ["report", "takedown"] as string[]).includes(kind) || reason.length < 10 || reason.length > 2000 || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
     return res.status(400).json({ error: "Provide a valid case type, listing, reason and optional contact email" });
   }
   const listing = await ProfessionalListing.findById(listingId).select("_id");

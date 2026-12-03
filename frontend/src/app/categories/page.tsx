@@ -31,7 +31,7 @@ export default async function CategoriesPage() {
       <Breadcrumbs items={crumbs} />
       <p className="eyebrow">Explore the directory</p><h1>Professional categories</h1>
       <p className="page-intro">Browse active categories for companion and model profiles. Every public profile must meet adult eligibility and consent requirements.</p>
-      {categories.length ? <div className="grid public-grid category-grid">{categories.map(category => <Link className="tile category-card" key={category.slug} href={`/category/${category.slug}`}><span className="eyebrow">Directory category</span><h2>{category.name}</h2><p>{category.description || `Explore approved professional profiles in ${category.name}.`}</p><span className="profile-link">View profiles <span aria-hidden="true">→</span></span></Link>)}</div> : <p className="empty-state">No categories are currently available.</p>}
+      {categories.length ? <div className="grid public-grid category-grid">{categories.map(category => <Link className="tile category-card" key={category.slug} href={`/category/${category.slug}`}><span className="eyebrow">Directory category</span><h2>{category.name}</h2><p>{category.description || `Explore professional profiles in ${category.name}.`}</p><span className="profile-link">View profiles <span aria-hidden="true">→</span></span></Link>)}</div> : <p className="empty-state">No categories are currently available.</p>}
       <p className="directory-note">Looking for a particular area? <Link href="/locations">Browse the Bengaluru locations directory</Link>.</p>
     </main>
     <SiteFooter />
