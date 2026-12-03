@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 
 const STORAGE_KEY = "saumya-kapoor-age-confirmed";
 
 export function AgeGate() {
-  const pathname = usePathname();
   const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
@@ -18,13 +16,13 @@ export function AgeGate() {
   }, []);
 
   useEffect(() => {
-    if (pathname.startsWith("/admin") || confirmed) return;
+    if (confirmed) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previousOverflow; };
-  }, [pathname, confirmed]);
+  }, [confirmed]);
 
-  if (pathname.startsWith("/admin") || confirmed) return null;
+  if (confirmed) return null;
 
   function confirmAge() {
     try {

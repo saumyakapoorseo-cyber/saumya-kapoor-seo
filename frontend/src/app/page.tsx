@@ -64,7 +64,7 @@ export default async function HomePage() {
       <HomeProfileFilters categories={categories} locations={locations} />
 
       {listings.length > 0 && <section className="section shell section-soft">
-        <div className="section-head"><div><p className="eyebrow">Reviewed and approved</p><h2>Featured profiles</h2></div><Link className="text-link" href="/categories">Browse all categories <span aria-hidden="true">→</span></Link></div>
+        <div className="section-head"><div><p className="eyebrow">Reviewed and approved</p><h2>Browse profiles</h2></div><Link className="text-link" href="/categories">Browse all categories <span aria-hidden="true">→</span></Link></div>
         <div className="grid profile-cards">
           {listings.map(item => <article className="tile profile-card" key={item.slug}>
             {item.portfolioMedia?.[0] ? <Image className="profile-card-image" src={item.portfolioMedia[0]} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>SK</span></div>}
@@ -79,7 +79,7 @@ export default async function HomePage() {
 
       {categories.length > 0 && <section className="section shell" id="categories">
         <div className="section-head"><div><p className="eyebrow">Explore by service</p><h2>Professional categories</h2></div><Link className="text-link" href="/categories">All categories <span aria-hidden="true">→</span></Link></div>
-        <div className="grid category-grid">{categories.slice(0, 6).map(item => <Link className="tile category-card" key={item.slug} href={`/category/${item.slug}`}><span className="eyebrow">Directory category</span><h3>{item.name}</h3><p>{item.description || "Browse reviewed professional profiles in this category."}</p><span className="profile-link">Explore profiles <span aria-hidden="true">→</span></span></Link>)}</div>
+        <div className="grid category-grid">{categories.map(item => <Link className="tile category-card" key={item.slug} href={`/category/${item.slug}`}><span className="eyebrow">Directory category</span><h3>{item.name}</h3><p>{item.description || "Browse reviewed professional profiles in this category."}</p><span className="profile-link">Explore profiles <span aria-hidden="true">→</span></span></Link>)}</div>
       </section>}
 
       {articles.length > 0 && <section className="section shell home-journal" aria-labelledby="home-journal-heading">

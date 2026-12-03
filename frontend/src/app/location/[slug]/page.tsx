@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, breadcrumbSchema, JsonLd, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { publicApi, PublicLocation, PublicListing } from "@/lib/public-api";
+import { getLocationImage } from "@/lib/location-images";
 
 type Result = { location: PublicLocation; items: PublicListing[]; pagination: { page: number; pages: number; total: number } };
 
@@ -33,8 +34,10 @@ export default async function LocationPage({ params, searchParams }: { params: P
     <JsonLd data={structuredData} /><JsonLd data={breadcrumbSchema(crumbs)} /><SiteHeader />
     <main id="main-content" className="shell public-page directory-page">
       <Breadcrumbs items={crumbs} />
-      <p className="eyebrow">Bengaluru locality</p><h1>Professionals in {data.location.city}</h1>
-      <p className="page-intro">Explore reviewed professional and event profiles listed in {data.location.city}, {data.location.state}. Profile details and approved images are shown on each profile page.</p>
+      <section className="location-hero">
+        {getLocationImage(data.location.slug) && <Image className="location-hero-image" src={getLocationImage(data.location.slug)!} alt="" fill priority sizes="(max-width: 900px) 100vw, 1160px" />}
+        <div className="location-hero-copy"><p className="eyebrow">Bengaluru locality</p><h1>Professionals in {data.location.city}</h1><p>Explore reviewed profiles in {data.location.city}, {data.location.state}. See listing details and approved profile photos.</p></div>
+      </section>
       <p className="result-count">{data.pagination.total} approved {data.pagination.total === 1 ? "profile" : "profiles"}</p>
       {data.items.length ? <div className="grid public-grid profile-cards">{data.items.map(item => <article className="tile profile-card" key={item.slug}>
         {item.portfolioMedia?.[0] ? <Image className="profile-card-image" src={item.portfolioMedia[0]} alt={`${item.displayName} portfolio`} width={800} height={600} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized /> : <div className="profile-card-placeholder" aria-hidden="true"><span>SK</span></div>}

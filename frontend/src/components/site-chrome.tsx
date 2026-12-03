@@ -8,6 +8,7 @@ export function SiteHeader() {
       <Link className="brand" href="/">SAUMYA KAPOOR</Link>
       <nav className="navlinks" aria-label="Main navigation">
         <Link href="/categories">Categories</Link>
+        <Link href="/locations">Locations</Link>
         <Link href="/videos">Videos</Link>
         <Link href="/gallery">Gallery</Link>
         <Link href="/articles">Blog</Link>

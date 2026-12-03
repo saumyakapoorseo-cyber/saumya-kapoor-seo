@@ -7,6 +7,11 @@
     "dev:demo": "tsx watch src/localDemo.ts",
     "build": "tsc",
     "start": "node dist/dev.js",
+    "profiles:import": "tsx src/scripts/importSuppliedProfiles.ts",
+    "profiles:import:apply": "tsx src/scripts/importSuppliedProfiles.ts --apply",
+    "profiles:publish": "tsx src/scripts/publishSuppliedProfiles.ts",
+    "profiles:publish:apply": "tsx src/scripts/publishSuppliedProfiles.ts --publish",
+    "categories:add": "tsx src/scripts/addRequestedCategories.ts",
     "admin:reset-password": "tsx src/scripts/resetOwnerPassword.ts",
     "test": "tsx --test src/utils/totp.test.ts"
   },

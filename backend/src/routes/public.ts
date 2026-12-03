@@ -63,8 +63,8 @@ router.get("/featured", async (_req, res) => {
     .select("displayName slug publicBio portfolioMedia categoryId locationId publishedAt age publicPhone languages")
     .populate("categoryId", "name slug")
     .populate("locationId", "city state country slug")
-    .sort({ publishedAt: -1 }).limit(6).lean();
-  const remaining = 6 - withImages.length;
+    .sort({ publishedAt: -1 }).limit(48).lean();
+  const remaining = 48 - withImages.length;
   const withoutImages = remaining > 0
     ? await ProfessionalListing.find({ ...filter, _id: { $nin: withImages.map(item => item._id) } })
       .select("displayName slug publicBio portfolioMedia categoryId locationId publishedAt age publicPhone languages")
