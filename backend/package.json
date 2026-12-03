@@ -11,6 +11,8 @@
     "profiles:import:apply": "tsx src/scripts/importSuppliedProfiles.ts --apply",
     "profiles:publish": "tsx src/scripts/publishSuppliedProfiles.ts",
     "profiles:publish:apply": "tsx src/scripts/publishSuppliedProfiles.ts --publish",
+    "profiles:media:blob": "tsx src/scripts/migrateProfilesToBlob.ts",
+    "profiles:media:blob:apply": "tsx src/scripts/migrateProfilesToBlob.ts --apply",
     "categories:add": "tsx src/scripts/addRequestedCategories.ts",
     "admin:reset-password": "tsx src/scripts/resetOwnerPassword.ts",
     "test": "tsx --test src/utils/totp.test.ts"
